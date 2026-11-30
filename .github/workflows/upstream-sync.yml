@@ -105,35 +105,7 @@ jobs:
             gh issue close "$number"
           done
 
-      - name: Compare upstream release
-        id: upstream
+      - name: Sync the upstream release issue
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/check-upstream.mjs --target=release --github-output --no-fail
-
-      - name: Open sync issue
-        if: steps.upstream.outputs.up_to_date == 'false'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO_OWNER: ${{ github.repository_owner }}
-          LATEST: ${{ steps.upstream.outputs.latest }}
-          CURRENT: ${{ steps.upstream.outputs.current }}
-        run: |
-          existing="$(gh issue list --state open --search 'upstream release in:title' --json number --jq 'length')"
-          if [ "$existing" != "0" ]; then
-            echo "An open upstream release issue already exists."
-            exit 0
-          fi
-          gh issue create \
-            --title "Upstream release: ${LATEST}" \
-            --assignee "$REPO_OWNER" \
-            --body "Upstream l246804/dsh-pstack has a newer release.
-
-            - Current fork version: \`${CURRENT}\`
-            - Upstream latest release: \`${LATEST}\`
-
-            Done means: \`fork/main\` is rebased or merged onto the release, the pstack tree is
-            regenerated, and CI is green on the resulting branch.
-
-            Evidence to attach: the upstream tag or commit, the regenerated tree diff summary, and
-            the CI run URL."
+        run: node scripts/release-sync-issue.mjs

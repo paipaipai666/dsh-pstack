@@ -1,0 +1,50 @@
+# 验证与证据
+
+这份文件回答一个问题：一个自动任务凭什么说「做完了」。没有可复现的命令和输出，就没有完成，只有一句声明。
+
+## 证据最小单位
+
+每条证据必须包含：
+
+1. 完整命令（可复制重跑）；
+2. 退出码；
+3. 关键输出（失败时的完整错误尾部；成功时的摘要行）。
+
+「tests pass」「门禁绿了」这类结论不算证据。PR 正文的验证段落由 worker 自动写入记录的退出码与输出，agent 不要手写替代。
+
+## VPS 上跑什么
+
+按顺序，前一条不过就不必往下：
+
+```bash
+node scripts/release-gate.mjs --target v0.6.0-rc.2
+pnpm install --frozen-lockfile
+pnpm run vps:check
+pnpm run smoke:install
+```
+
+- `vps:check` 是 2C2G 小机器上的权威门禁：fmt、typecheck、build、test、生成树检查、审计锁、兼容表、注释门禁、DSH pin 一致性、DSH API surface。**不要在 VPS 上跑 `vp check`**：oxlint 在该配置下会崩，完整的 lint 由 GitHub Actions 跑。
+- `smoke:install` 在临时 `DSH_HOME` 里安装打包产物并 `--dump-config`，证明用户装得到、装得上。
+- 上游 release 的同步还要额外证明：`docs/fork/upstream-base.json` 已更新，`node scripts/check-dsh-pins.mjs` 通过。
+
+## VPS 上验不了什么
+
+| 能力 | 原因 | 谁验 |
+|---|---|---|
+| Electron / Desktop 界面 | VPS 没有桌面运行时 | 人，在 merge 前 |
+| 真实模型会话的交互 | 需要模型凭证，且会烧额度 | 人在 Windows 机器上按需 |
+
+所以 release PR 的正文必须留一段「merge 前请在 Windows 上跑」，列出：
+
+```bash
+pnpm run test:desktop
+vp run ui:auto-preset -- '<token URL>'
+```
+
+跑不了就写「未验证」并说明原因；不要用「应该没问题」代替。
+
+## 失败怎么处理
+
+- 门禁失败：worker 把失败输出交回 agent 修复，最多三轮。
+- 三轮仍失败：任务停下并标记 `needs-human`，附失败命令与输出；不无限重试、不降低门禁。
+- agent 判断目标本身不可执行（例如 gate 判 hold）：写 `.dsh-decision.json` 说明原因，任务停下等回复，不产生半成品分支。

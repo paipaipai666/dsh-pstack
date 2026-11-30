@@ -97,7 +97,6 @@ try {
   process.exit(2);
 }
 
-/** A sibling helper as it runs from source (`worker.ts`) or shipped (`worker.mjs`). */
 const entryFile = (name: string) =>
   `${name}.${import.meta.url.endsWith(".ts") ? "ts" : "mjs"}`;
 

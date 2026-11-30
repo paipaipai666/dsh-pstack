@@ -121,11 +121,9 @@ export function findPackageRoot(leanFile: string): PackageRoot {
   }
 }
 
-/** The compiled runtime runs from `scripts/lean/`; `Extract.lean` sits one level up. */
 const extractorDir = () =>
   import.meta.url.endsWith(".ts") ? import.meta.dirname : path.join(import.meta.dirname, "..");
 
-/** A `lean-toolchain` beside or above the file pins the version the run must use. */
 const leanVersionOf = (file: string | undefined) =>
   file ? parseLeanToolchain(fs.readFileSync(file, "utf8")) : undefined;
 
@@ -295,13 +293,6 @@ async function resolveToolchain(input: {
   );
 }
 
-/**
- * A hosted run (`STATECHART_HOSTED_EXTRACTOR=1`) elaborates a single file with a bare
- * setup in a scratch folder. It copies the file in and pins the toolchain from the
- * caller's `lean-toolchain`, or from the file's own header, so the host repository's
- * `lakefile` never takes part and a mismatch is reported instead of silently reusing
- * whatever `PATH` resolves.
- */
 async function hostedExtract(
   absFile: string,
   theorems: readonly string[],
@@ -356,7 +347,6 @@ async function hostedExtract(
   }
 }
 
-/** An `import` line, which a bare setup has no search path to resolve. */
 const IMPORT_LINE = /^\s*import\s+\S/mu;
 
 function bareSetup(filePath: string): string {

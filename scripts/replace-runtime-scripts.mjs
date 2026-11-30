@@ -31,7 +31,6 @@ const BUILT = join(ROOT, "runtime", "dist");
 /** Where the shipped tree keeps its skills. */
 const SHIPPED_SKILLS = join(ROOT, "dist", "pstack", "skills");
 
-/** Where the generated tree keeps its skills. */
 const GENERATED_SKILLS = join(ROOT, "pstack", "skills");
 
 /** The skills whose scripts the runtime replaces. */
@@ -85,12 +84,6 @@ function copyRunnable(from, to) {
     }
   }
 }
-/**
- * The generated source files the runtime does not carry but the shipped entry still reads,
- * such as the Lean extractor: a path with a directory, not a launcher. They come from
- * `pstack/`, so the build copies them back after the delete rather than trusting the
- * generated tree to survive.
- */
 const droppedSources = (skill) =>
   [...(RUNTIME_DROPPED_FILES[skill] ?? [])].filter((path) => /\.[a-z]+$/u.test(path));
 function carry(source, target) {

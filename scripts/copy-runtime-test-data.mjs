@@ -1,11 +1,3 @@
-/**
- * Put the runtime tests' data files beside the compiled tests.
- *
- * `vp pack` emits one module per input, so a JSON fixture is not part of the build output
- * and `test:runtime` would otherwise have to read the sources from outside `runtime/dist`.
- * Copying keeps each test's directory self-contained.
- */
-
 import { copyFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";

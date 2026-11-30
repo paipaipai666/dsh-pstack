@@ -59,7 +59,6 @@ export class ChartSyntaxError extends Error {
   }
 }
 
-/** The Mermaid flowchart node form a Lean chart drew, so the SVG keeps its outline. */
 export type ChartShape = "box" | "round" | "hexagon" | "circle" | "stub";
 
 export interface ChartLeaf {
@@ -67,7 +66,6 @@ export interface ChartLeaf {
   readonly id: string;
   readonly label: string;
   readonly parent: string;
-  /** Set when the node was declared with `[]`, `()`, `{{}}`, `(())`, or `([])`. */
   readonly shape?: ChartShape;
   /** Last `class` name applied to this state, when one applies. */
   readonly mark?: string;
@@ -85,7 +83,6 @@ export interface ChartGroup {
 
 export type ChartItem = ChartLeaf | ChartGroup;
 
-/** `thick` is `==>` and `dotted` is `-.->`; a plain `-->` is neither. */
 export interface ChartEdge {
   readonly from: string;
   readonly to: string;
@@ -191,11 +188,6 @@ const DIRECTION = /^direction\s+(TB|LR|RL|BT)$/u;
 const FLOWCHART_HEADER = /^flowchart\s+(TD|TB|LR|RL|BT)$/u;
 const FLOW_SUBGRAPH =
   /^subgraph\s+([\p{L}\p{N}_.-]+)(?:\s*\["((?:[^"\\]|\\.)*)"\]|\s*\[([^\]]*)\]|\s+"((?:[^"\\]|\\.)*)"|\s+(.+))?$/u;
-/**
- * The Mermaid flowchart node forms, in `flowchart` order. Each row is the opening and
- * closing delimiter and the shape it draws. Longer delimiters come first so `{{` is not
- * read as `{` inside a `[]` label.
- */
 const FLOW_SHAPES: readonly {
   readonly open: string;
   readonly close: string;
@@ -210,13 +202,10 @@ const FLOW_SHAPES: readonly {
 
 const FLOW_ID = /^[\p{L}\p{N}_.-]+/u;
 const FLOW_CLASS = /^:([\p{L}\p{N}_.-]+)/u;
-/** A `|label|` after an arrow. `"?` keeps quotes, when present, out of the label. */
 const FLOW_ARROW_LABEL = /^\|"?([^|]*?)"?\|/u;
-/** The dash arrow that carries its label inline: `-- "text" -->`, `== "text" ==>`, `-. "text" .->`. */
 const FLOW_DASH_ARROW = /^(?:--\s+(.+?)\s+-->|==\s+(.+?)\s+==>|-\.\s+(.+?)\s+\.->)/u;
 const FLOW_TRAILING_LABEL = /^:\s*(.*)$/u;
 
-/** `==>` draws a thick arrow and `-.->` a dotted one; `-->` is plain. */
 const arrowStyle = (arrowText: string) =>
   arrowText === "==>" ? "thick" : arrowText === "-.->" ? "dotted" : undefined;
 const weightOf = (style: string | undefined) => ({
@@ -232,10 +221,6 @@ type FlowNodeToken = {
   readonly rest: string;
 };
 
-/**
- * Read one flowchart node from the head of `text`. A label is quoted or bare; `class`
- * names the node's `class` in the same line, as `n1{{label}}:::target` does.
- */
 function readFlowNode(text: string): FlowNodeToken | undefined {
   const id = FLOW_ID.exec(text)?.[0];
   if (id === undefined) return undefined;
@@ -824,7 +809,6 @@ const edgePath = (from: Box, to: Box, direction: "TB" | "LR", selfLoop = false) 
   };
 };
 
-/** The outline a flowchart node declared: `[]` a box, `()` a rounded box, `(())` a circle. */
 const nodeOutline = (
   shape: ChartShape | undefined,
   box: Box,

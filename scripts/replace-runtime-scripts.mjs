@@ -21,7 +21,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { RUNTIME_REPLACED_SKILLS } from "./runtime-skills.mjs";
+import { RUNTIME_DROPPED_FILES, RUNTIME_REPLACED_SKILLS } from "./runtime-skills.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -30,6 +30,9 @@ const BUILT = join(ROOT, "runtime", "dist");
 
 /** Where the shipped tree keeps its skills. */
 const SHIPPED_SKILLS = join(ROOT, "dist", "pstack", "skills");
+
+/** Where the generated tree keeps its skills. */
+const GENERATED_SKILLS = join(ROOT, "pstack", "skills");
 
 /** The skills whose scripts the runtime replaces. */
 const REPLACED = RUNTIME_REPLACED_SKILLS;
@@ -82,6 +85,25 @@ function copyRunnable(from, to) {
     }
   }
 }
+/**
+ * The generated source files the runtime does not carry but the shipped entry still reads,
+ * such as the Lean extractor: a path with a directory, not a launcher. They come from
+ * `pstack/`, so the build copies them back after the delete rather than trusting the
+ * generated tree to survive.
+ */
+const droppedSources = (skill) =>
+  [...(RUNTIME_DROPPED_FILES[skill] ?? [])].filter((path) => /\.[a-z]+$/u.test(path));
+function carry(source, target) {
+  if (!existsSync(source)) {
+    console.error(
+      `replace-runtime-scripts: ${source} is missing; run \`vpx port/generate.mjs\` first`,
+    );
+    process.exit(1);
+  }
+  mkdirSync(dirname(target), { recursive: true });
+  copyFileSync(source, target);
+}
+
 for (const skill of built) {
   const from = join(BUILT, skill, "scripts");
   const to = join(SHIPPED_SKILLS, skill, "scripts");
@@ -93,8 +115,12 @@ for (const skill of built) {
     console.error(`replace-runtime-scripts: ${to} is not a generated skill directory`);
     process.exit(1);
   }
+  const kept = droppedSources(skill);
   rmSync(to, { recursive: true, force: true });
   copyRunnable(from, to);
+  for (const path of kept) {
+    carry(join(GENERATED_SKILLS, skill, "scripts", path), join(to, path));
+  }
   replaced += 1;
 }
 

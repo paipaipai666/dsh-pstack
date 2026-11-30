@@ -59,11 +59,16 @@ export class ChartSyntaxError extends Error {
   }
 }
 
+/** The Mermaid flowchart node form a Lean chart drew, so the SVG keeps its outline. */
+export type ChartShape = "box" | "round" | "hexagon" | "circle" | "stub";
+
 export interface ChartLeaf {
   readonly kind: "leaf";
   readonly id: string;
   readonly label: string;
   readonly parent: string;
+  /** Set when the node was declared with `[]`, `()`, `{{}}`, `(())`, or `([])`. */
+  readonly shape?: ChartShape;
   /** Last `class` name applied to this state, when one applies. */
   readonly mark?: string;
   /** Every `class` name applied to this state, in declaration order. */
@@ -80,12 +85,15 @@ export interface ChartGroup {
 
 export type ChartItem = ChartLeaf | ChartGroup;
 
+/** `thick` is `==>` and `dotted` is `-.->`; a plain `-->` is neither. */
 export interface ChartEdge {
   readonly from: string;
   readonly to: string;
   readonly label: string;
   /** The scope (parent group id, `""` for the root) the line appeared in. */
   readonly scope: string;
+  readonly thick?: boolean;
+  readonly dotted?: boolean;
 }
 
 export interface ParsedChart {
@@ -183,21 +191,87 @@ const DIRECTION = /^direction\s+(TB|LR|RL|BT)$/u;
 const FLOWCHART_HEADER = /^flowchart\s+(TD|TB|LR|RL|BT)$/u;
 const FLOW_SUBGRAPH =
   /^subgraph\s+([\p{L}\p{N}_.-]+)(?:\s*\["((?:[^"\\]|\\.)*)"\]|\s*\[([^\]]*)\]|\s+"((?:[^"\\]|\\.)*)"|\s+(.+))?$/u;
-const FLOW_NODE_SRC =
-  '([\\p{L}\\p{N}_.-]+)(?:\\s*(?:\\["((?:[^"\\\\]|\\\\.)*)"\\]|\\[([^\\]]*)\\]|\\("((?:[^"\\\\]|\\\\.)*)"\\)|\\(([^)]*)\\)))?(?::::([\\p{L}\\p{N}_.-]+))?';
-const FLOW_NODE_ONLY = new RegExp(`^${FLOW_NODE_SRC}$`, "u");
-const FLOW_EDGE_PIPE = new RegExp(
-  `^${FLOW_NODE_SRC}\\s*-->\\|([^|]*)\\|\\s*${FLOW_NODE_SRC}$`,
-  "u",
-);
-const FLOW_EDGE_DASH = new RegExp(
-  `^${FLOW_NODE_SRC}\\s*--\\s+(.+?)\\s+-->\\s*${FLOW_NODE_SRC}$`,
-  "u",
-);
-const FLOW_EDGE_PLAIN = new RegExp(
-  `^${FLOW_NODE_SRC}\\s*-->\\s*${FLOW_NODE_SRC}(?:\\s*:\\s*(.*))?$`,
-  "u",
-);
+/**
+ * The Mermaid flowchart node forms, in `flowchart` order. Each row is the opening and
+ * closing delimiter and the shape it draws. Longer delimiters come first so `{{` is not
+ * read as `{` inside a `[]` label.
+ */
+const FLOW_SHAPES: readonly {
+  readonly open: string;
+  readonly close: string;
+  readonly shape: ChartShape;
+}[] = [
+  { open: "{{", close: "}}", shape: "hexagon" },
+  { open: "((", close: "))", shape: "circle" },
+  { open: "([", close: "])", shape: "stub" },
+  { open: "[", close: "]", shape: "box" },
+  { open: "(", close: ")", shape: "round" },
+];
+
+const FLOW_ID = /^[\p{L}\p{N}_.-]+/u;
+const FLOW_CLASS = /^:([\p{L}\p{N}_.-]+)/u;
+/** A `|label|` after an arrow. `"?` keeps quotes, when present, out of the label. */
+const FLOW_ARROW_LABEL = /^\|"?([^|]*?)"?\|/u;
+/** The dash arrow that carries its label inline: `-- "text" -->`, `== "text" ==>`, `-. "text" .->`. */
+const FLOW_DASH_ARROW = /^(?:--\s+(.+?)\s+-->|==\s+(.+?)\s+==>|-\.\s+(.+?)\s+\.->)/u;
+const FLOW_TRAILING_LABEL = /^:\s*(.*)$/u;
+
+/** `==>` draws a thick arrow and `-.->` a dotted one; `-->` is plain. */
+const arrowStyle = (arrowText: string) =>
+  arrowText === "==>" ? "thick" : arrowText === "-.->" ? "dotted" : undefined;
+const weightOf = (style: string | undefined) => ({
+  ...(style === "thick" ? { thick: true } : {}),
+  ...(style === "dotted" ? { dotted: true } : {}),
+});
+
+type FlowNodeToken = {
+  readonly id: string;
+  readonly label: string | undefined;
+  readonly shape: ChartShape | undefined;
+  readonly mark: string | undefined;
+  readonly rest: string;
+};
+
+/**
+ * Read one flowchart node from the head of `text`. A label is quoted or bare; `class`
+ * names the node's `class` in the same line, as `n1{{label}}:::target` does.
+ */
+function readFlowNode(text: string): FlowNodeToken | undefined {
+  const id = FLOW_ID.exec(text)?.[0];
+  if (id === undefined) return undefined;
+  let rest = text.slice(id.length).trimStart();
+  let label: string | undefined;
+  let shape: ChartShape | undefined;
+  for (const { open, close, shape: name } of FLOW_SHAPES) {
+    if (!rest.startsWith(open)) continue;
+    const inner = rest.slice(open.length);
+    if (inner.startsWith('"')) {
+      const endQuote = inner.indexOf('"', 1);
+      if (endQuote !== -1 && inner.startsWith(close, endQuote + 1)) {
+        label = inner.slice(1, endQuote);
+        shape = name;
+        rest = inner.slice(endQuote + 1 + close.length).trimStart();
+        break;
+      }
+    } else {
+      const endBare = inner.indexOf(close);
+      if (endBare !== -1) {
+        label = inner.slice(0, endBare);
+        shape = name;
+        rest = inner.slice(endBare + close.length).trimStart();
+        break;
+      }
+    }
+  }
+  const mark = FLOW_CLASS.exec(rest)?.[1];
+  return {
+    id,
+    label,
+    shape,
+    mark,
+    rest: mark === undefined ? rest : rest.slice(mark.length + 1).trimStart(),
+  };
+}
 
 /** Parse a Mermaid statechart or flowchart into our internal graph model. */
 export function parseChart(source: string): ParsedChart {
@@ -227,26 +301,27 @@ export function parseChart(source: string): ParsedChart {
     else existing.push(cls);
   };
 
-  const upsertFlowNode = (
-    id: string,
-    rawLabel: string | undefined,
-    inlineMark: string | undefined,
-    scope: string,
-  ): string => {
-    const existing = items.get(id);
+  const upsertFlowNode = (node: FlowNodeToken, scope: string): string => {
+    const existing = items.get(node.id);
+    const shape = node.shape === undefined ? {} : { shape: node.shape };
     if (existing === undefined) {
-      items.set(id, {
+      items.set(node.id, {
         kind: "leaf",
-        id,
-        label: rawLabel === undefined ? id : decodeEntities(rawLabel),
+        id: node.id,
+        label: node.label === undefined ? node.id : decodeEntities(node.label),
         parent: scope,
+        ...shape,
       });
-      addChild(scope, id);
-    } else if (rawLabel !== undefined && existing.kind === "leaf") {
-      items.set(id, { ...existing, label: decodeEntities(rawLabel) });
+      addChild(scope, node.id);
+    } else if ((node.label !== undefined || node.shape !== undefined) && existing.kind === "leaf") {
+      items.set(node.id, {
+        ...existing,
+        ...(node.label === undefined ? {} : { label: decodeEntities(node.label) }),
+        ...shape,
+      });
     }
-    if (inlineMark !== undefined) addMark(id, inlineMark);
-    return id;
+    if (node.mark !== undefined) addMark(node.id, node.mark);
+    return node.id;
   };
 
   const ensureMarker = (kind: "start" | "end", scope: string) => {
@@ -346,69 +421,55 @@ export function parseChart(source: string): ParsedChart {
         stack.push(id);
         continue;
       }
-      const pipeEdge = FLOW_EDGE_PIPE.exec(text);
-      if (pipeEdge) {
-        const from = upsertFlowNode(
-          pipeEdge[1]!,
-          pipeEdge[2] ?? pipeEdge[3] ?? pipeEdge[4] ?? pipeEdge[5],
-          pipeEdge[6],
+      const head = readFlowNode(text);
+      if (head !== undefined) {
+        const dashArrow = FLOW_DASH_ARROW.exec(head.rest);
+        const arrowText = dashArrow === null ? /^(-->|==>|-\.->)/u.exec(head.rest)?.[1] : undefined;
+        if (dashArrow !== null) {
+          const target = readFlowNode(head.rest.slice(dashArrow[0].length).trimStart());
+          if (target === undefined || target.rest !== "") {
+            throw new ChartSyntaxError(line, `unsupported line \`${text}\``);
+          }
+          const styled = dashArrow[1] ?? dashArrow[2] ?? dashArrow[3] ?? "";
+          const from = upsertFlowNode(head, scope);
+          const to = upsertFlowNode(target, scope);
+          edges.push({
+            from,
+            to,
+            label: decodeEntities(styled.replace(/^"(.*)"$/s, "$1")),
+            scope,
+            ...weightOf(
+              dashArrow[1] !== undefined
+                ? undefined
+                : arrowStyle(dashArrow[2] !== undefined ? "==>" : "-.->"),
+            ),
+          });
+          continue;
+        }
+        if (arrowText === undefined) {
+          if (head.rest !== "") throw new ChartSyntaxError(line, `unsupported line \`${text}\``);
+          upsertFlowNode(head, scope);
+          continue;
+        }
+        const afterArrow = head.rest.slice(arrowText.length).trimStart();
+        const barLabel = FLOW_ARROW_LABEL.exec(afterArrow);
+        const tail = barLabel === null ? afterArrow : afterArrow.slice(barLabel[0].length);
+        const target = readFlowNode(tail.trimStart());
+        if (target === undefined) throw new ChartSyntaxError(line, `unsupported line \`${text}\``);
+        const styled = FLOW_TRAILING_LABEL.exec(target.rest)?.[1];
+        if (target.rest !== "" && styled === undefined) {
+          throw new ChartSyntaxError(line, `unsupported line \`${text}\``);
+        }
+        const from = upsertFlowNode(head, scope);
+        const to = upsertFlowNode(target, scope);
+        const label = barLabel?.[1] ?? styled ?? "";
+        edges.push({
+          from,
+          to,
+          label: decodeEntities(label.trim().replace(/^"(.*)"$/s, "$1")),
           scope,
-        );
-        const label = decodeEntities(pipeEdge[7]!.trim().replace(/^"(.*)"$/s, "$1"));
-        const to = upsertFlowNode(
-          pipeEdge[8]!,
-          pipeEdge[9] ?? pipeEdge[10] ?? pipeEdge[11] ?? pipeEdge[12],
-          pipeEdge[13],
-          scope,
-        );
-        edges.push({ from, to, label, scope });
-        continue;
-      }
-      const dashEdge = FLOW_EDGE_DASH.exec(text);
-      if (dashEdge) {
-        const from = upsertFlowNode(
-          dashEdge[1]!,
-          dashEdge[2] ?? dashEdge[3] ?? dashEdge[4] ?? dashEdge[5],
-          dashEdge[6],
-          scope,
-        );
-        const rawEdgeLabel = dashEdge[7]!.trim().replace(/^"(.*)"$/s, "$1");
-        const label = decodeEntities(rawEdgeLabel);
-        const to = upsertFlowNode(
-          dashEdge[8]!,
-          dashEdge[9] ?? dashEdge[10] ?? dashEdge[11] ?? dashEdge[12],
-          dashEdge[13],
-          scope,
-        );
-        edges.push({ from, to, label, scope });
-        continue;
-      }
-      const plainEdge = FLOW_EDGE_PLAIN.exec(text);
-      if (plainEdge) {
-        const from = upsertFlowNode(
-          plainEdge[1]!,
-          plainEdge[2] ?? plainEdge[3] ?? plainEdge[4] ?? plainEdge[5],
-          plainEdge[6],
-          scope,
-        );
-        const to = upsertFlowNode(
-          plainEdge[7]!,
-          plainEdge[8] ?? plainEdge[9] ?? plainEdge[10] ?? plainEdge[11],
-          plainEdge[12],
-          scope,
-        );
-        const label = decodeEntities(plainEdge[13]?.trim() ?? "");
-        edges.push({ from, to, label, scope });
-        continue;
-      }
-      const nodeOnly = FLOW_NODE_ONLY.exec(text);
-      if (nodeOnly) {
-        upsertFlowNode(
-          nodeOnly[1]!,
-          nodeOnly[2] ?? nodeOnly[3] ?? nodeOnly[4] ?? nodeOnly[5],
-          nodeOnly[6],
-          scope,
-        );
+          ...weightOf(arrowStyle(arrowText)),
+        });
         continue;
       }
       throw new ChartSyntaxError(line, `unsupported line \`${text}\``);
@@ -763,6 +824,34 @@ const edgePath = (from: Box, to: Box, direction: "TB" | "LR", selfLoop = false) 
   };
 };
 
+/** The outline a flowchart node declared: `[]` a box, `()` a rounded box, `(())` a circle. */
+const nodeOutline = (
+  shape: ChartShape | undefined,
+  box: Box,
+  style: { fill: string; stroke: string; strokeWidth: number },
+  dash: string,
+): string => {
+  const paint = `fill="${style.fill}" stroke="${style.stroke}" stroke-width="${style.strokeWidth}"${dash}`;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  switch (shape) {
+    case "hexagon": {
+      const inset = Math.min(18, box.width / 4);
+      return `<polygon points="${box.x + inset},${box.y} ${box.x + box.width - inset},${box.y} ${box.x + box.width},${cy} ${box.x + box.width - inset},${box.y + box.height} ${box.x + inset},${box.y + box.height} ${box.x},${cy}" ${paint}/>`;
+    }
+    case "circle":
+      return `<ellipse cx="${cx}" cy="${cy}" rx="${box.width / 2}" ry="${box.height / 2}" ${paint}/>`;
+    case "stub": {
+      const round = Math.min(10, box.height / 2);
+      return `<path d="M ${box.x} ${box.y} H ${box.x + box.width} V ${box.y + box.height - round} Q ${box.x + box.width} ${box.y + box.height} ${box.x + box.width - round} ${box.y + box.height} H ${box.x} Z" ${paint}/>`;
+    }
+    case "round":
+      return `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="${box.height / 2}" ${paint}/>`;
+    default:
+      return `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="8" ${paint}/>`;
+  }
+};
+
 const SUBTITLE_STRIP_HEIGHT = 44;
 
 /** Draw a parsed chart. Coordinates are local to each scope and translated on the way out. */
@@ -804,7 +893,7 @@ export function renderChartSvg(
       const dash =
         style.strokeDasharray === undefined ? "" : ` stroke-dasharray="${style.strokeDasharray}"`;
       parts.push(
-        `<rect x="${dx + box.x}" y="${dy + box.y}" width="${box.width}" height="${box.height}" rx="8" fill="${style.fill}" stroke="${style.stroke}" stroke-width="${style.strokeWidth}"${dash}/>`,
+        nodeOutline(item.shape, { ...box, x: dx + box.x, y: dy + box.y }, style, dash),
         `<text x="${dx + box.x + box.width / 2}" y="${dy + box.y + 20}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" fill="${style.color}">`,
         ...lines.map(
           (line, index) =>
@@ -829,7 +918,7 @@ export function renderChartSvg(
         selfLoop,
       );
       parts.push(
-        `<path d="${path.d}" fill="none" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arrow)"/>`,
+        `<path d="${path.d}" fill="none" stroke="#6b7280" stroke-width="${edge.thick ? 2.5 : 1.5}"${edge.dotted ? ' stroke-dasharray="5 3"' : ""} marker-end="url(#arrow)"/>`,
       );
       if (edge.label) {
         const width = charWidth(edge.label) + 12;
@@ -925,13 +1014,14 @@ const renderChartOutcome = (outcome: ChartOutcome) =>
   ].join("\n");
 
 const TOOL_DESCRIPTION = [
-  "Render a Mermaid `stateDiagram-v2` or `flowchart` diagram (`chart.mmd`) to a standalone SVG next to it.",
+  "Render a Mermaid `stateDiagram-v2` or `flowchart` diagram (`chart.mmd`, `lemmas.mmd`, `proof.mmd`) to a standalone SVG next to it.",
   "",
   "DSH has no built-in Mermaid renderer, so this tool draws statecharts and flowcharts directly:",
-  "states, flowchart nodes (`[]`, `()`), `subgraph ... end`, parallel regions, labelled transitions,",
-  "an optional bottom subtitle strip (`subtitle`), and `breaks`/`mayBreak`/`bugPath`/`repeats` or",
-  "group palette marks. It writes `<input>.svg` by default and returns paths and counts.",
-  "`chart.mmd` stays authoritative; unsupported syntax is reported with its line number instead of guessing.",
+  "states, flowchart nodes (`[]`, `()`, `{{}}`, `(())`, `([])`), `subgraph ... end`, parallel regions,",
+  "plain, thick (`==>`) and dotted (`-.->`) edges, an optional bottom subtitle strip (`subtitle`), and",
+  "`breaks`/`mayBreak`/`bugPath`/`repeats`, group palette, and `classDef`/`class` marks. It writes",
+  "`<input>.svg` by default and returns paths and counts. The `.mmd` stays authoritative; unsupported",
+  "syntax is reported with its line number instead of guessing.",
 ].join("\n");
 
 export function createPstackChartTool(host: ChartHost): ToolDefinition {

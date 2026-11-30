@@ -90,7 +90,8 @@ export default defineConfig({
         dependsOn: ["generate"],
       },
       "test:runtime": {
-        command: "node --test 'runtime/dist/**/*.test.mjs'",
+        command:
+          "vpx scripts/copy-runtime-test-data.mjs && node --test 'runtime/dist/**/*.test.mjs'",
         dependsOn: ["build"],
         cache: false,
       },

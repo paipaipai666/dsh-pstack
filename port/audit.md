@@ -6,12 +6,12 @@
 
 - DSH：`@deepseek-ai/dsh` 0.2.2-rc.5。
 - 能力基线：DSH Web profile 的标准模式。headless 只用于 playground 自动化，不参与能力判定。
-- pstack：`upstream/cursor-plugins` 提交 `9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc`，插件版本 0.15.48。上游新增 `/reframe` 技能并改写 `poteto-help` 与引导页，其余能力不重算。上一个审核基线为 `dsh-0.2.2-rc.5@pstack-0b46ec399d55f2829e88822998f53b84944837d3`，本轮为普通更新（`normal`），沿用兼容键 `dsh-0.2.2-rc.2+port-v1`。
-- 审核日期：2026-11-25。
+- pstack：`upstream/cursor-plugins` 提交 `4d5593ed7f5d978ab643800443aad3d8c131d289`，插件版本 0.15.49。上游给 `/statechart` 增加 Lean 4 证明编译，重写技能正文与 `references/render.md`，其余能力不重算。上一个审核基线为 `dsh-0.2.2-rc.5@pstack-9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc`，本轮为普通更新（`normal`），沿用兼容键 `dsh-0.2.2-rc.2+port-v1`。
+- 审核日期：2026-11-30。
 - 工具清单取自运行时 `Tool.listTools`。官方插件状态取自当前 Web profile 的 `dsh.profile.bundles`。
 - `list_subagent_models` 由 `@deepseek-ai/dsh-tool-subagent` 的 `modelDiscovery` 注册。`modelDiscovery` 为 false 时工具根本不注册，不是隐藏或空列表。默认 false，Web 与 Desktop 标准预设设为 true，headless、SDK、ACP 不包含。
 - `subagent` 的 `agent_preset` 由 `allowedAgentPresets` 开启。预设是 Cordis 插件组合，子代理启动时按所选预设挂载，系统提示与工具随组合加载。
-- 扫描器：`vpx port/scan.mjs` 输出 `.audit/scan/capability-scan.tsv`，覆盖 116 个 Markdown 文件与 50 个脚本或配置文件。`vpx port/scan.mjs --check port/audit.md` 校验本文件引用的行号。
+- 扫描器：`vpx port/scan.mjs` 输出 `.audit/scan/capability-scan.tsv`，覆盖 116 个 Markdown 文件与 73 个脚本或配置文件。`vpx port/scan.mjs --check port/audit.md` 校验本文件引用的行号。
 
 ## 本轮运行时复核（DSH 0.2.2-rc.2 → 0.2.2-rc.5）
 
@@ -32,7 +32,7 @@
 
 ## 处置状态
 
-本轮已确认处置 67 项，沿用 0.15.43 基线的处置结论。0.15.43 的普通更新删除了 `check-plan`，其能力此前已标为已移除并从活动 lock 删除，历史只留在 Git 提交里；0.15.44 没有删除或新增能力。本轮 DSH rc.5 复核没有新增或删除能力，`直接映射` 36、`官方插件` 3、`插件实现` 21、`舍弃` 8 的分布不变。
+本轮已确认处置 67 项，沿用 0.15.43 基线以来的处置结论。0.15.43 的普通更新删除了 `check-plan`，其能力此前已标为已移除并从活动 lock 删除，历史只留在 Git 提交里；0.15.44 至 0.15.49 没有删除能力。0.15.49 的 Lean 4 证明编译落在 `Skill`（CAP-004）、`statechart`（CAP-063）、`mise`（CAP-055）、`tlc`（CAP-056）与 `Pele`（CAP-065）的既有处置内，没有新增能力项；上述 5 项按新基线重取证据后处置不变，`直接映射` 36、`官方插件` 3、`插件实现` 21、`舍弃` 8 的分布也不变。
 
 - `直接映射`：DSH 标准模式已经提供。
 - `官方插件`：启用 DSH 随附的官方插件即可。
@@ -183,6 +183,24 @@
 3. 本插件需要开发的能力。
 4. 三项都不能满足时记录为舍弃或不支持。
 
+## 本轮变化（0.15.48 → 0.15.49）
+
+普通更新，兼容键不变。上游提交 `4d5593ed7f5d978ab643800443aad3d8c131d289`（pstack 0.15.49）只做一件事：给 `/statechart` 增加 Lean 4 证明编译。技能正文按 TLA+ 与 Lean 4 两条工作流重写，`references/render.md` 增加 Lean 流程图配色，并新增 `scripts/lean/` 下的 TypeScript 分析流水线、`Extract.lean` 取数脚本与语料测试。`vpx port/scan.mjs --check-lock` 只有 CAP-004（`Skill`）、CAP-055（`mise`）、CAP-056（`tlc`）、CAP-063（`statechart`）、CAP-065（`Pele`）源 digest 变化，其余 67 项源未变，按能力 key 与 `sourceDigest` 直接沿用。扫描器仍为 116 个 Markdown 文件，脚本或配置从 50 个增至 73 个，多出的是 `skills/statechart/scripts/lean/` 下的 21 个 `.ts` 模块（`Extract.lean` 没有扩展名也不可执行，不进扫描）。
+
+| 变化 | 观察 | 处置影响 |
+|:--|:--|:--|
+| Lean 4 证明编译 | `skills/statechart/SKILL.md:28` 起新增 Lean 4 用法：`statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]`，输出 `lemmas.mmd`、`proof.mmd`、`report.md`、`facts.json`；退出码 0/1/2/130/143 分证明干净、审计发现、参数或工具错误、信号终止。`skills/statechart/scripts/statechart.ts:11` 起的命令行按第一个位置参数是否为 `.lean` 分派，`skills/statechart/scripts/worker.ts` 增加 `lean` 分支 | 不新增能力：全部落在 CAP-004（`Skill`）、CAP-063（`statechart`）与 CAP-065（`Pele` 的替代 `pstack_chart`）的既有处置内，TLA+ 路径不变。生成树按上游原样收录；本仓 `runtime/skills/statechart/scripts` 同步移植 `lean/` 的 21 个模块，见下方「随包运行时」一行 |
+| Lean 工具链查找 | `skills/statechart/scripts/lean/run.ts:210` 报「Lean on PATH is …」；`skills/statechart/scripts/lean/toolchain.ts:49` 只接受 `v4.34.1`，其余 pin 以 2 退出；`skills/statechart/scripts/lean/run.ts:230` 起依次查 `LEAN_SYSROOT`、PATH 上的 `lean`/`lake`、`mise` 的 `http:lean` | CAP-055 标为待复核后按新基线复核：mise 仍是 Lean 与 TLC/Java 的唯一自动安装通道，处置与推荐不变。`port/dsh.md` 与 `port/dsh.zh.md` 的 `statechart` 行补充 Lean 前提与缺失时的退出码 2 |
+| Lean 4 与 TLA+ 共用一条技能入口 | `skills/poteto-help/SKILL.md:93` 与 `README.md:157` 的技能描述改为「TLA+ 模型或 Lean 4 证明」，`skills/create-formal-verification-skill/SKILL.md:19`、`skills/create-formal-verification-skill/SKILL.md:35` 仍只点名 TLA+ | CAP-004 的引用改指 `skills/poteto-help/SKILL.md:93`；CAP-056 的引用沿用 `skills/create-formal-verification-skill/SKILL.md:19` 并新增 `skills/poteto-help/SKILL.md:93`，因为帮助表这一行现在同时提到 TLA+ 与 Lean 4。处置与推荐不变 |
+| 旧「用户」措辞改为「operator」 | `skills/statechart/SKILL.md` 与 `skills/statechart/references/render.md` 全篇把 `the reader` / `the user` 改为 `the operator` | 纯措辞变化；`port/patches/skills.md` 的渲染段 `Find` 已按新原文整段替换，否则生成失败 |
+| 启动器段落改写 | `skills/statechart/SKILL.md:13` 改为「run it with a runtime that executes TypeScript」并列出 Node 22.18–22.x、23.6+、Bun 1.1.5+、Deno 2.0+ 与原生 Windows 命令；同一段前移后与旧原文不再逐字节一致 | `port/patches/skills.md` 的启动器 `Find` 改为新段落并整段替换为 `pstack_script` 说明；本仓从不经过该启动器，补丁只负责删去不适用的 Bun/Deno/Windows 指引，并补上 Lean 工具链前提 |
+| `references/render.md` 按图表类型分组 | `skills/statechart/references/render.md:3` 改称 `the operator`，`skills/statechart/references/render.md:9` 把 `.mmd` 与配色规则拆成 TLA+（`stateDiagram-v2`）与 Lean 4（`flowchart TD`，新增 `target`/`goalRoot`/`sorry`/`error`/`native` 等类）两段 | 本仓用 `port/overrides/skills/statechart/references/render.md` 整份覆盖，改为 `pstack_chart` 版本，并说明它能画 Lean 流程图子集、不实现 Pele 的 `--pele-*` 主题变量 |
+| Pele 仍是唯一渲染器 | `skills/statechart/SKILL.md:134` 的「Render charts with Pele」一句未变含义，只把 `user` 改为 `operator` | CAP-065 标为待复核后按新基线复核：`pstack_chart` 解析语料里的 Lean `flowchart TD`（`[]`/`()`/`{{}}`/`(())`/`([])` 节点、`-->` 与 `==>` 边、`classDef`/`class`、`subgraph`），`tests/chart.test.ts` 把 `lean-corpus` 的 19 份图表全部解析并渲染，插件实现与推荐不变 |
+| TLC 调用位置不变 | `skills/statechart/scripts/run.ts:189` 至 `skills/statechart/scripts/run.ts:198` 仍用 mise 装 `java@temurin-25` 与 TLC；`skills/statechart/scripts/backends/report.ts:135` 仍点名 `tlc-<rule>.out` | CAP-056 的引用按新行号保留，能力与处置不变 |
+| 上游测试语料 | 新增 `skills/statechart/scripts/test/lean-corpus/`（10 组 `facts.json` 与 19 份期望图表）与 7 个 Lean 测试文件；`skills/statechart/scripts/test/lean-render.test.ts`、`skills/statechart/scripts/test/lean-attribute.test.ts` 引入 `fast-check`，`skills/statechart/scripts/package.json` 已把它列为 devDependency | 测试目录不在扫描范围。本仓没有安装 `fast-check`，这两个文件不在本仓执行；随包测试用 `runtime/skills/statechart/scripts/statechart.test.ts` 的语料重放用例，`test:runtime` 在门禁里执行它，`LEAN_SYSROOT` 用例在装有 `v4.34.1` 的环境跑真实取数 |
+| 随包运行时 | 生成树的 `statechart` 脚本目录会被 `runtime/` 的编译产物整份替换，`Extract.lean` 不是编译产物，装包后会消失 | `runtime/skills/statechart/scripts/` 移植 Lean 命令行、worker 分支与 21 个模块（`lean/index.ts` 是唯一入口）；`scripts/runtime-skills.mjs` 的 `RUNTIME_DROPPED_FILES.statechart` 声明 `lean/Extract.lean`，`scripts/replace-runtime-scripts.mjs` 删除目录后把它从生成树复制回随包目录，`tests/runtime-shipping.test.ts` 在构建后断言它存在。`STATECHART_HOSTED_EXTRACTOR=1` 的取数路径把源文件复制进临时目录、写入 `bareSetup` 的 `setup.json`、按 `lean-toolchain` 定版本再运行 `Extract.lean`；带 `import` 的文件没有包就没有搜索路径，该路径以 2 说明原因。`lemmas.mmd`/`proof.mmd` 由 `pstack_chart` 渲染，`tests/chart.test.ts` 解析并渲染 `lean-corpus` 的 19 份图表 |
+| 插件版本号 | `plugin.json` 与 `.cursor-plugin/plugin.json` 由 0.15.48 改为 0.15.49 | 生成树的 `pstack/plugin.json` 随生成器刷新；兼容表由 `port/release-compatibility.ts` 同步 |
+
 ## 上游适配结论
 
 上游 `docs/harness/claude-code.md` 共 67 行，只处理四类内容。
@@ -319,7 +337,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/architect/SKILL.md:11`、`skills/arena/SKILL.md:17`、`skills/automate-me/SKILL.md:11`、`skills/poteto-help/SKILL.md:71` |
+| 📍 使用位置 | `skills/architect/SKILL.md:11`、`skills/arena/SKILL.md:17`、`skills/automate-me/SKILL.md:11`、`skills/poteto-help/SKILL.md:93` |
 | 🖱️ Cursor 行为 | 技能之间用 `the **name** skill` 或 `/name` 互相路由。 |
 | 🧰 标准模式 | `skill` 工具加载会话技能目录中的技能。`dsh-skill-filesystem` 支持 `disable-model-invocation: true` 的技能不进入模型目录，`user-invocable: true` 的技能仍可作为用户命令。`read` 可以读取任意 `SKILL.md`。 |
 | 🧩 官方插件 | 无。 |
@@ -1311,7 +1329,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/statechart/scripts/run.ts:189`、`skills/statechart/scripts/run.ts:190`、`skills/statechart/scripts/run.ts:192`、`skills/statechart/scripts/run.ts:195` |
+| 📍 使用位置 | `skills/statechart/scripts/run.ts:189`、`skills/statechart/scripts/run.ts:192`、`skills/statechart/scripts/lean/run.ts:230`、`skills/statechart/SKILL.md:25` |
 | 🖱️ Cursor 行为 | `statechart` 首次运行用 mise 安装 TLC 与 Java。 |
 | 🧰 标准模式 | 本机有 mise。 |
 | 🧩 官方插件 | 无。 |
@@ -1440,13 +1458,13 @@
 | 维度 | 内容 |
 |:--|:--|
 | 📍 使用位置 | `skills/create-formal-verification-skill/SKILL.md:35`、`skills/poteto-help/SKILL.md:93`、`skills/statechart/scripts/package.json:2`、`docs/guide/06-verify-and-ship.md:118` |
-| 🖱️ Cursor 行为 | TLA+ 模型检查与 Mermaid 状态图生成，入口是 `scripts/statechart`。 |
+| 🖱️ Cursor 行为 | 0.15.49 起同一条命令有两种模式：`SPEC.tla` 做 TLA+ 模型检查并输出 Mermaid 状态图；`FILE.lean THEOREM` 让 `Extract.lean` 取出证明事实，再由 `scripts/lean/` 的流水线编译成 `lemmas.mmd`、`proof.mmd`、`report.md` 与 `facts.json`。退出码 0/1 才写文件，2 是参数或工具错误，130/143 是信号终止。入口仍是 `scripts/statechart`，按第一个位置参数的扩展名分派。 |
 | 🧰 标准模式 | `sh` 启动器选择 TypeScript 运行时，调用 `statechart.ts`；原生 Windows 没有该启动器，改用 Node 直接运行 `statechart.ts`（`--disable-warning=ExperimentalWarning`，Node 22.18–22.x 或 23.6+）。进程组终止与 janitor 由 Node 脚本承担（`scripts/kill.ts`、`scripts/janitor.ts`），不再依赖 `/bin/sh`；TLC 输出按 `\r?\n` 切行。首次运行用 mise 安装 TLC 与 Java。 |
 | 🧩 官方插件 | 无。 |
-| 🕳️ 剩余缺口 | 依赖 Bun 或 Node 的 TypeScript 执行、mise、TLC、Java 与网络。TLC 缺失时正式检查不可用。上游的 Windows 运行方式不适用于本仓：`pstack_script` 的 `statechart` id 直接用 Host Node 运行编译产物。 |
+| 🕳️ 剩余缺口 | TLA+ 模式依赖 mise、TLC、Java 与网络；Lean 4 模式依赖 `v4.34.1` 的 Lean 工具链（`LEAN_SYSROOT`、PATH 上的 `lean`/`lake`，或联网的 `mise`），缺失时以 2 退出且不写文件。上游的 Windows 运行方式不适用于本仓：`pstack_script` 的 `statechart` id 直接用 Host Node 运行编译产物。 |
 | ⚔️ 冲突 | `statechart` 输出 Mermaid 文本，不提供图片渲染；需要图片时由用户在插件之外生成。 |
-| 🚧 最终遗留 | TLC 与 Java 需要 mise 安装，首次运行依赖网络。 |
-| 💡 推荐 | 🟢 直接映射。`statechart` 原样运行。TLC、Java 或网络缺失时报告不可用，只输出 Mermaid 文本，不声称完成形式化检查。 |
+| 🚧 最终遗留 | TLC、Java 与 Lean 4.34.1 都由 mise 首次安装，依赖网络；本仓无法替代 Lean 对包代码的 elaborate，Lean 图只解释证明，不替代独立的构建与公理检查。 |
+| 💡 推荐 | 🟢 直接映射。`statechart` 原样运行，两种模式都经 `pstack_script` 的 `statechart` id。TLC、Java、Lean 或网络缺失时报告不可用，只输出已有文本，不声称完成形式化检查。 |
 | ✅ 处置 | 直接映射 |
 
 [返回审核清单](#审核清单)
@@ -1477,16 +1495,16 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/statechart/references/render.md:3`、`skills/statechart/references/render.md:7`、`skills/statechart/references/render.md:9`、`skills/statechart/SKILL.md:76` |
-| 🖱️ Cursor 行为 | statechart 用 npm 包 `pele@1.9.0` 把 `.mmd` 渲染成 SVG，API 在 `https://pele.run/api`。 |
+| 📍 使用位置 | `skills/statechart/references/render.md:3`、`skills/statechart/references/render.md:7`、`skills/statechart/references/render.md:13`、`skills/statechart/SKILL.md:132` |
+| 🖱️ Cursor 行为 | statechart 用 npm 包 `pele@1.9.0` 把 `.mmd` 渲染成 SVG，API 在 `https://pele.run/api`。0.15.49 起要渲染的文件按模式分成 `chart.mmd`（TLA+）与 `lemmas.mmd`/`proof.mmd`（Lean 4 `flowchart TD`），`render.md` 为后者新增 `target`/`goalRoot`/`sorry`/`error`/`native` 等类的配色。 |
 | 🧰 标准模式 | DSH 标准模式没有图表渲染器。`statechart` 把颜色写进 `chart.mmd` 的 `classDef`/`class` 行，缺的只是一个画笔。 |
 | 🧩 官方插件 | 无。社区 `dsh-plugin-mermaid-gb-svg` 按固定约定转 SVG，不认 statechart 的标注配色。 |
-| 🕳️ 剩余缺口 | 本包新增 `pstack_chart`：解析 statechart 发出的 Mermaid 子集，画成独立 SVG，内置 `breaks`/`mayBreak`/`bugPath`/`repeats` 调色板（后两类上游只写 `class` 不写 `classDef`），不依赖 Mermaid、浏览器或外部二进制。 |
+| 🕳️ 剩余缺口 | 本包新增 `pstack_chart`：解析 statechart 发出的 Mermaid 子集，画成独立 SVG，内置 `breaks`/`mayBreak`/`bugPath`/`repeats` 调色板（后两类上游只写 `class` 不写 `classDef`），并从 `.mmd` 读取 Lean 图表的 `classDef`/`class`，不依赖 Mermaid、浏览器或外部二进制。 |
 | 🧾 DSH 实现 | `src/chart.ts` 的 `pstack_chart`；`port/overrides/skills/statechart/references/render.md` 指向该工具。 |
 | 🧪 测试 | `tests/chart.test.ts`。 |
 | 🛠️ 插件要求与验收 | 工具 `pstack_chart`（`input` 指向 `chart.mmd`，默认写 `<input>.svg`）；`tests/chart.test.ts` 覆盖解析、配色、转义、行号报错与整份语料渲染；`pstack\skills\statechart\scripts\test\corpus` 33 份图全部可渲染。验收：`vp test run tests/chart.test.ts` 通过，且不新增运行时依赖。 |
 | ⚔️ 冲突 | 布局是确定的近似值，不是 Mermaid 的排版。`chart.mmd` 仍是权威产物；无法解析的行按行号报错，不猜测。 |
-| 🚧 最终遗留 | 交叉边与自环只画一条近似曲线；复杂图的可读性不如 Pele 的在线渲染。 |
+| 🚧 最终遗留 | 交叉边与自环只画一条近似曲线；复杂图的可读性不如 Pele 的在线渲染。`render.md` 里的 Pele `--pele-*` 主题与明暗两套 CSS 不落地，SVG 固定用浅色调色板，图例只来自 `.mmd` 自带的 `Legend` 子图。 |
 | 💡 推荐 | 🟠 插件实现。 |
 | ✅ 处置 | 插件实现 |
 

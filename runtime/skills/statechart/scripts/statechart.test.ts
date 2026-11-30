@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -27,6 +28,23 @@ import { plainText } from "./backends/plain-text.ts";
 import { parseValue } from "./frontends/value.ts";
 import { type CheckResult, type Graph, key, type Rule, show } from "./ir.ts";
 import { compile } from "./pipeline.ts";
+
+/**
+ * The generated tree keeps upstream's command line, so this case runs that source rather
+ * than the runtime entry; the runtime entry has its own cases below.
+ */
+const generatedEntry = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "..",
+  "..",
+  "pstack",
+  "skills",
+  "statechart",
+  "scripts",
+  "statechart.ts",
+);
 
 const invariant: Rule = { kind: "invariant", name: "Inv" };
 
@@ -130,6 +148,15 @@ test("the CLI rejects a missing spec with usage and exit 2", () => {
   assert.match(result.stderr, /Usage: statechart SPEC\.tla/);
 });
 
+test("the generated CLI rejects a Lean file without a theorem with exit 2", () => {
+  const here = import.meta.dirname;
+  const result = spawnSync(process.execPath, [generatedEntry, join(here, "Fixture.lean")], {
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /Give FILE\.lean and THEOREM\./);
+});
+
 posixOnly("the CLI runs the worker against TLC and writes the report, chart, and tlc.out", () => {
   const root = mkdtempSync(join(tmpdir(), "statechart-worker-"));
   try {
@@ -175,6 +202,124 @@ process.exit(0);
     assert.deepEqual(readdirSync(out).sort(), ["chart.mmd", "report.md", "tlc.out"]);
     assert.match(readFileSync(join(out, "report.md"), "utf8"), /# Smoke[\s\S]*NoDeadlock/);
     assert.match(readFileSync(join(out, "chart.mmd"), "utf8"), /stateDiagram/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+posixOnly("the generated Lean CLI runs a theorem from replayed facts and writes the proof charts", () => {
+  const root = mkdtempSync(join(tmpdir(), "statechart-lean-"));
+  try {
+    const caseDir = join(root, "case");
+    mkdirSync(caseDir);
+    writeFileSync(join(caseDir, "Fixture.lean"), "theorem main : n + 1 > 0 := by\n  sorry\n");
+    writeFileSync(join(caseDir, "lean-toolchain"), "leanprover/lean4:v4.34.1\n");
+
+    const out = join(root, "out");
+    const facts = join(import.meta.dirname, "lean", "fixtures", "WithSorry.facts.json");
+    const result = spawnSync(
+      process.execPath,
+      [generatedEntry, join(caseDir, "Fixture.lean"), "main", "--out", out],
+      { encoding: "utf8", env: { ...process.env, STATECHART_LEAN_REPLAY: facts } },
+    );
+    assert.equal(result.status, 1, result.stderr);
+    assert.deepEqual(readdirSync(out).sort(), ["facts.json", "lemmas.mmd", "proof.mmd", "report.md"]);
+    assert.match(readFileSync(join(out, "proof.mmd"), "utf8"), /Unproven gap \(sorry\)/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+/** The runtime entry as it runs shipped (`.mjs`) and from source under Node's type stripping. */
+const runtimeEntry = join(
+  import.meta.dirname,
+  import.meta.url.endsWith(".ts") ? "statechart.ts" : "statechart.mjs",
+);
+
+posixOnly("the runtime entry runs the Lean mode and writes the proof charts", () => {
+  const root = mkdtempSync(join(tmpdir(), "statechart-lean-runtime-"));
+  try {
+    const caseDir = join(root, "case");
+    mkdirSync(caseDir);
+    writeFileSync(join(caseDir, "Fixture.lean"), "theorem main : n + 1 > 0 := by\n  sorry\n");
+    writeFileSync(join(caseDir, "lean-toolchain"), "leanprover/lean4:v4.34.1\n");
+    const out = join(root, "out");
+    const result = spawnSync(
+      process.execPath,
+      [runtimeEntry, join(caseDir, "Fixture.lean"), "main", "--out", out],
+      {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          STATECHART_LEAN_REPLAY: join(import.meta.dirname, "lean", "fixtures", "WithSorry.facts.json"),
+        },
+      },
+    );
+    assert.equal(result.status, 1, result.stderr);
+    assert.deepEqual(readdirSync(out).sort(), ["facts.json", "lemmas.mmd", "proof.mmd", "report.md"]);
+    assert.match(readFileSync(join(out, "proof.mmd"), "utf8"), /Unproven gap \(sorry\)/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+posixOnly("the runtime entry rejects a Lean file without a theorem with exit 2", () => {
+  const root = mkdtempSync(join(tmpdir(), "statechart-lean-usage-"));
+  try {
+    writeFileSync(join(root, "Solo.lean"), "theorem main : 1 = 1 := rfl\n");
+    const result = spawnSync(process.execPath, [runtimeEntry, join(root, "Solo.lean")], {
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Give FILE\.lean and THEOREM\./);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+/** The build copies this upstream file into the shipped `scripts/lean/` beside the runtime. */
+const extractor = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "..",
+  "..",
+  "pstack",
+  "skills",
+  "statechart",
+  "scripts",
+  "lean",
+  "Extract.lean",
+);
+const liveToolchain = process.env.LEAN_SYSROOT !== undefined || findLeanOnPath();
+
+function findLeanOnPath(): boolean {
+  const probe = spawnSync("lean", ["--version"], { encoding: "utf8" });
+  return probe.status === 0 && /version\s+v?4\.34\.1\b/u.test(probe.stdout);
+}
+
+test("the Lean extractor the build carries into the shipped tree exists", () => {
+  assert.equal(existsSync(extractor), true, extractor);
+});
+
+posixOnly("the Lean mode extracts facts with the real v4.34.1 toolchain", { skip: !liveToolchain }, () => {
+  const root = mkdtempSync(join(tmpdir(), "statechart-lean-live-"));
+  try {
+    const caseDir = join(root, "case");
+    mkdirSync(caseDir);
+    writeFileSync(
+      join(caseDir, "Live.lean"),
+      "theorem main (n : Nat) : n + 1 > 0 := by\n  exact Nat.succ_pos n\n",
+    );
+    const out = join(root, "out");
+    const result = spawnSync(
+      process.execPath,
+      [runtimeEntry, join(caseDir, "Live.lean"), "main", "--out", out],
+      { encoding: "utf8", timeout: 600_000 },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(readdirSync(out).sort(), ["facts.json", "lemmas.mmd", "report.md"]);
+    assert.match(readFileSync(join(out, "report.md"), "utf8"), /main/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

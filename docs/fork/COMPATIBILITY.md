@@ -10,7 +10,7 @@
 | DSH version | `0.2.2-rc.5` |
 | Bundled runtime Node | `v24.21.0` |
 | Fork source | `l246804/dsh-pstack` `v0.3.0-beta.1` |
-| Upstream pstack | `0.15.48` |
+| Upstream pstack | `0.15.49` |
 
 ## Verified on 2026-11-22
 
@@ -33,6 +33,39 @@
   `port/audit.lock.json` are re-stamped to `dsh-0.2.2-rc.5@pstack-0b46ec3...` as a `normal`
   transition, because the per-capability `sourceDigest`s and all 217 references are unchanged and
   only the DSH-side facts were re-verified.
+
+## Upstream 0.15.49 (2026-11-30)
+
+- `port/audit.lock.json` moves to `dsh-0.2.2-rc.5@pstack-4d5593ed...` as a `normal` transition.
+  Five capabilities changed source: `CAP-004` (`Skill`), `CAP-055` (`mise`), `CAP-056` (`tlc`),
+  `CAP-063` (`statechart`), and `CAP-065` (`Pele`). Their decisions and recommendations are
+  unchanged, and no capability was added or removed.
+- `/statechart` gained a Lean 4 mode: `statechart FILE.lean THEOREM [--view FILE] [--tactics]
+  [--out DIR]` writes `lemmas.mmd`, `proof.mmd`, `report.md`, and `facts.json`, and exits 0/1/2.
+  The TLA+ mode and its flags are unchanged, and `pstack_script`'s `statechart` id dispatches on
+  the first positional argument, so no new tool id or adapter row was needed.
+- Lean needs a `v4.34.1` toolchain resolved from `LEAN_SYSROOT`, `lean` and `lake` on PATH, or
+  `mise` with network access. A missing or mismatched toolchain exits 2 with the reason and writes
+  nothing; the TLA+ mode is unaffected, so `port/dsh.md` records the prerequisite instead of a
+  fallback.
+- `runtime/skills/statechart/scripts/` carries the upstream Lean command line and worker branch
+  plus the 21 TypeScript modules of the pipeline; `lean/index.ts` is the only Lean import, so only
+  the modules it reaches ship. `scripts/runtime-skills.mjs` lists `lean/Extract.lean` under
+  `RUNTIME_DROPPED_FILES.statechart` because a compiled `.mjs` build cannot produce it, and
+  `scripts/replace-runtime-scripts.mjs` copies it from the generated tree back into the shipped
+  `scripts/lean/` after the replace, so an installed package keeps the extractor beside
+  `run.mjs`. `tests/runtime-shipping.test.ts` asserts the file is present after a build.
+- The entry sets `STATECHART_HOSTED_EXTRACTOR=1`, and that path copies the Lean file into a scratch
+  folder, writes the `setup.json` a bare setup needs, pins the toolchain from the caller's or the
+  file's `lean-toolchain`, and runs `lean --run <scripts>/lean/Extract.lean`. A file with `import`
+  lines has no search path outside a Lake package, so this path reports that and exits 2 instead of
+  running `lake setup-file` against the host repository. `statechart.test.ts` covers the replay
+  case in the gate; its `LEAN_SYSROOT` case runs the real extractor wherever a `v4.34.1`
+  toolchain is installed.
+- `pstack_chart` parses the flowcharts those backends emit: `[]`, `()`, `{{}}`, `(())`, and
+  `([])` nodes inside `subgraph` blocks, with `-->` and `==>` edges and `classDef`/`class` colours.
+  `tests/chart.test.ts` parses and renders all 19 Lean corpus charts.
+- DSH range and compatibility key stay `>=0.2.2-rc.2` / `dsh-0.2.2-rc.2+port-v1`.
 
 ## Upstream 0.15.48 (2026-11-25)
 

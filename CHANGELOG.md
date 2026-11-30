@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.5.8
+
+同步上游 pstack 0.15.49（`upstream/cursor-plugins` 提交 `4d5593ed`）。DSH 范围与兼容键 `dsh-0.2.2-rc.2+port-v1` 不变，因此是在同一基线上的补丁版本。
+
+### Added
+
+- `/statechart` 增加 Lean 4 证明编译：`statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]` 先让上游的 `Extract.lean` 取出一份证明事实，再编译成 `lemmas.mmd`（引理依赖流程图）、`proof.mmd`（证明树）、`report.md`（审计结论与未证明路径）与 `facts.json`。退出 0 表示证明干净，1 表示有审计发现（`sorry`、失败步骤、未闭合目标、`native_decide` 之类的未检查原生计算、自定义公理），2 表示参数或工具错误，130/143 表示信号终止。TLA+ 模式与参数不变，`pstack_script` 的 `statechart` id 按第一个位置参数的扩展名分派，因此没有新增工具 id。
+- `runtime/skills/statechart/scripts/` 移植上游的 Lean 4 命令行与 worker 分支，以及 `lean/` 下 21 个 TypeScript 模块；`lean/index.ts` 是 `statechart.ts` 与 `worker.ts` 唯一的 Lean 入口，随包只保留它引用的模块，上游 `lean/` 下的测试不进安装包。`statechart.test.ts` 新增三个用例：生成树的 CLI 重放 `WithSorry` 语料、runtime 入口跑同一份语料并写出证明图、缺 `THEOREM` 时以 2 退出；另有两条默认跳过的树内用例，在 `LEAN_SYSROOT` 或 PATH 上有 `v4.34.1` 时用真实工具链跑一遍。
+- `src/chart.ts` 的 `pstack_chart` 认识 Lean 4 流程图的 `{{}}`（六边形）、`(())`（圆）、`([])`（一端圆角），以及 `==>` 粗边与 `-.->` 虚线边；`[]`、`()` 与带标签的 `-- "…" -->`、`== "…" ==>` 照旧。流程图一行改为从左到右逐段读取节点与箭头，节点标签里出现括号、尖括号或 `#…;` 实体时不再被截断。`tests/chart.test.ts` 新增用例把 `test/lean-corpus` 的 19 份 Lean 图表全部解析并渲染一遍。
+
+### Changed
+
+- `port/audit.md` 与 `port/audit.lock.json` 以普通更新（`normal`）移到基线 `dsh-0.2.2-rc.5@pstack-4d5593ed`。只有 `CAP-004`（`Skill`）、`CAP-055`（`mise`）、`CAP-056`（`tlc`）、`CAP-063`（`statechart`）与 `CAP-065`（`Pele`）的 `sourceDigest` 变化，5 项的推荐与处置原样沿用，其余 62 项源未变。审核记录新增本轮变化小节，`Pele`（`skills/statechart/SKILL.md:132`）与 `Skill`（`skills/poteto-help/SKILL.md:93`）的引用改指新行号，217 条引用全部成立。
+- `port/patches/skills.md` 的 `statechart` `Find` 一律整段换成上游新原文：启动器段落改为 `pstack_script` 加 Lean 工具链前提，渲染器段落的 `user` 改为 `operator`，Lean 用法示例由 `<skill dir>/scripts/statechart …` 改成 `pstack_script({ id: "statechart", … })`（随包入口是 `statechart.mjs`，宿主不经过上游的 POSIX 启动器），并在工具链一条之后补上「独立文件不能有 `import`」。上游改写这些段落后旧锚点会逐字节失配，因此必须整段替换。
+- `port/overrides/skills/statechart/references/render.md` 与 `port/dsh.md`、`port/dsh.zh.md` 的 `statechart` 行改写成双模式：`pstack_chart` 同时画 TLA+ 状态图与 Lean 4 流程图，并声明 Lean 需要 `v4.34.1` 工具链、缺失时以 2 退出。
+- README 徽章与兼容表、`FORK.md`、`docs/fork/STATUS.md`、`docs/fork/COMPATIBILITY.md` 记录 0.15.49 与包版本 0.5.8。
+
+### Fixed
+
+- 生成树的 `statechart` 脚本目录会被 `runtime/` 的编译产物整份替换，`Extract.lean` 不在编译产物里，Lean 模式装包后会找不到取数脚本。`replace-runtime-scripts.mjs` 现在在删除之后，把 `RUNTIME_DROPPED_FILES` 里带目录的源文件（目前只有 `statechart/lean/Extract.lean`）从生成树复制回随包目录；`check-runtime-overrides.mjs` 仍按同一份登记放行，`tests/runtime-shipping.test.ts` 断言随包树里确实有 `lean/Extract.lean`、`lean/index.mjs` 与 `worker.mjs`。
+- 随包 Lean 取数原先在临时目录里跑，却既没写 `setup.json`、也没把用户文件放进去，还把 `pinnedVersion` 传成 `undefined`，真实工具链上必然失败。`STATECHART_HOSTED_EXTRACTOR=1` 的路径改为：把源文件复制进临时目录，用它的名字写 `bareSetup` 的 `setup.json`，按调用方的 `lean-toolchain`（其次文件自己的头）确定版本，再运行 `lean --run <scripts>/lean/Extract.lean`。带 `import` 的文件没有包就没有搜索路径，这条路径直接说明原因并以 2 退出，不猜路径。
+- 随包入口把 `worker` 与 `janitor` 写死成 `.ts`，编译后的 `statechart.mjs` 因此去找不存在的 `worker.ts`，TLA+ 与 Lean 两条路径在装包后都跑不起来。入口改为按自身扩展名找同名 `.mjs` 或 `.ts`。`LEAN_SYSROOT` 的 `bin/` 现在也加进 worker 的 `PATH`，与 `pstack_script` 只启动 Node、不继承登录 shell 的环境一致。
+- `vp test` 只跑 `tests/**`，`test:runtime` 只跑 `runtime/dist` 里编译后的测试，而 `vp pack` 只收 `.ts`/`.mjs`，所以随包的 `statechart.test.ts` 与本轮新增的 Lean 用例此前没有任何门禁执行。`test:runtime` 现在先跑 `scripts/copy-runtime-test-data.mjs` 把 `lean/fixtures/*.json` 放到编译后的测试旁边，再跑 `node --test`；`runtime/skills/statechart/scripts/statechart.test.ts` 的 Lean 用例因此在门禁里真正执行。
+
+### Notes
+
+- 本机没有 Lean、`lake` 或 `mise`，因此 Lean 模式只用 `STATECHART_LEAN_REPLAY` 重放上游语料验证；真实 `v4.34.1` 工具链的取数路径没有在本机执行，上游 `lean-live` 测试同样需要联网安装 Lean。`statechart.test.ts` 里的 `LEAN_SYSROOT` 用例就是为这条路径准备的：有工具链的环境跑一遍完整的 `lean --run Extract.lean`，本机默认跳过。
+- 上游 `test/lean-render.test.ts` 与 `test/lean-attribute.test.ts` 依赖 `fast-check`（上游已列为 devDependency），本仓没有安装该依赖，这两个文件不在本仓执行；随包测试改用不需要它的语料重放用例。
+- `pstack_chart` 画的是 `pstack/skills/statechart/scripts/test/lean-corpus` 里的语法，不是 Mermaid 全集：`style`、`click`、`%%{init}%%` 之类不在 Lean 后端输出里的写法照旧按行号报错。
+
 ## 0.5.7
 
 同步上游 pstack 0.15.48（`upstream/cursor-plugins` 提交 `9e278fe4`）。DSH 范围与兼容键 `dsh-0.2.2-rc.2+port-v1` 不变，因此是在同一基线上的补丁版本。

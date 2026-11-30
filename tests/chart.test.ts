@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -39,6 +39,74 @@ const marksOf = (source: string) => {
   }
   return marks;
 };
+
+const LEAN_CORPUS = join(
+  import.meta.dirname,
+  "..",
+  "pstack",
+  "skills",
+  "statechart",
+  "scripts",
+  "test",
+  "lean-corpus",
+);
+
+describe("pstack_chart Lean flowcharts", () => {
+  it("parses every Lean corpus chart the statechart Lean mode writes", () => {
+    const dirs = readdirSync(LEAN_CORPUS).sort();
+    expect(dirs.length).toBeGreaterThan(0);
+    let charts = 0;
+    for (const dir of dirs) {
+      for (const name of ["lemmas.mmd", "proof.mmd"]) {
+        const file = join(LEAN_CORPUS, dir, name);
+        if (!existsSync(file)) continue;
+        const source = readFileSync(file, "utf8");
+        const chart = parseChart(source);
+        charts += 1;
+        expect(renderChartSvg(chart)).toContain("<svg");
+      }
+    }
+    expect(charts).toBe(19);
+  });
+
+  it("keeps the node shape, thick edges, and class marks a Lean chart declares", () => {
+    const source = readFileSync(join(LEAN_CORPUS, "WithSorry", "lemmas.mmd"), "utf8");
+    const chart = parseChart(source);
+    expect(chart.items.get("n1")).toMatchObject({ kind: "leaf", shape: "hexagon" });
+    expect(chart.items.get("n0")).toMatchObject({ kind: "leaf", shape: "round" });
+    expect(chart.edges).toHaveLength(1);
+    expect(chart.edges[0]).toMatchObject({ from: "n0", to: "n1", thick: true, label: "" });
+    expect(chart.items.get("n1")).toMatchObject({
+      marks: ["sorry"],
+    });
+    const svg = renderChartSvg(chart);
+    expect(svg).toContain("<polygon");
+    expect(svg).toContain('stroke-width="2.5"');
+    expect(svg).toContain('fill="#ffecee"');
+    expect(svg).toContain("Legend");
+  });
+
+  it("draws circle, stub, dotted, and labelled thick edges", () => {
+    const source = [
+      "flowchart TD",
+      '  a(("circle"))',
+      '  b(["stub"])',
+      '  c["box"]',
+      '  a -.->|"skips"| b',
+      '  b == "checks" ==> c',
+      "  class a target",
+    ].join("\n");
+    const chart = parseChart(source);
+    expect(chart.items.get("a")).toMatchObject({ shape: "circle" });
+    expect(chart.items.get("b")).toMatchObject({ shape: "stub" });
+    expect(chart.items.get("c")).toMatchObject({ shape: "box" });
+    expect(chart.edges[0]).toMatchObject({ label: "skips", dotted: true });
+    expect(chart.edges[1]).toMatchObject({ label: "checks", thick: true });
+    const svg = renderChartSvg(chart);
+    expect(svg).toContain("<ellipse");
+    expect(svg).toContain('stroke-dasharray="5 3"');
+  });
+});
 
 describe("pstack_chart", () => {
   it("parses a flat counter chart", () => {

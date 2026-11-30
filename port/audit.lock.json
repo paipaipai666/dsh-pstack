@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "id": "dsh-0.2.2-rc.5@pstack-9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
+    "id": "dsh-0.2.2-rc.5@pstack-4d5593ed7f5d978ab643800443aad3d8c131d289",
     "compatibilityKey": "dsh-0.2.2-rc.2+port-v1",
-    "previous": "dsh-0.2.2-rc.5@pstack-0b46ec399d55f2829e88822998f53b84944837d3",
+    "previous": "dsh-0.2.2-rc.5@pstack-9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
     "transition": "normal"
   },
   "items": {
@@ -43,7 +43,7 @@
       "requirement": "插件提供 `pstack_skill` 按名称加载隐藏技能，支持 `resource` 子路径。验收：加载 `poteto-mode` 的 `playbooks/babysit.md` 并返回正文。",
       "conflict": "`skill` 工具与插件提供的 `pstack_skill` 是两套加载入口。同名技能同时存在时模型可能选错。约定 `skill` 只加载模型目录内的技能，隐藏技能用 `pstack_skill` 或直接读文件。",
       "residual": "被 `disable-model-invocation` 隐藏的技能不会出现在模型目录，模型不能自动发现，只能靠技能正文点名或用户显式调用。",
-      "sourceDigest": "sha256:7596478be5f6a2ba388ccb276b50fccf2c229ea61e098a8c02a1b70628ce4137"
+      "sourceDigest": "sha256:5697f04cf194929a822aacfce529fc1a639ae8d25b1babe9201b657301a8489f"
     },
     "CAP-005": {
       "key": "Read",
@@ -530,7 +530,7 @@
       "recommendation": "🟢 直接映射。`statechart` 首次运行用 mise 安装 TLC 与 Java。安装失败时报告工具链缺失，不跳过。",
       "conflict": "mise 与 DSH 自己的 Node 运行时管理可能各自装工具。",
       "residual": "首次安装需要网络。",
-      "sourceDigest": "sha256:5ec6d4b37465b84b9aaffa0b95f71a9f312e0a91f70c2a0cc92791413ac75acc"
+      "sourceDigest": "sha256:4f29225bb5ec453b86de97fd8c60db0895b9b84eb256b19c54e9b434148e4b5d"
     },
     "CAP-056": {
       "key": "tlc",
@@ -539,7 +539,7 @@
       "recommendation": "🟢 直接映射。TLC 由 mise 安装后调用。安装或下载失败时形式化验证标记为不可用，不把跳过算作通过。",
       "conflict": "TLC 由 mise 安装，版本不受 DSH 管理。",
       "residual": "离线或 mise 失败时形式化验证不可用。",
-      "sourceDigest": "sha256:5c6c008f7b3740a3eade7af7be81dd1641618f58e2d5c672ca3ac6461c1d31f5"
+      "sourceDigest": "sha256:585e4ae3df1bdbff3d01489a64e1d6d48162aa2f794086bdc04dcdecfe8a28e1"
     },
     "CAP-057": {
       "key": "java",
@@ -595,7 +595,7 @@
       "recommendation": "🟢 直接映射。`statechart` 原样运行。TLC、Java 或网络缺失时报告不可用，只输出 Mermaid 文本，不声称完成形式化检查。",
       "conflict": "`statechart` 与 Pele 都能出图，Pele 是外部渲染器，Mermaid 是内置文本。",
       "residual": "TLC 与 Java 需要 mise 安装，首次运行依赖网络。",
-      "sourceDigest": "sha256:6da733d5eb00cf28a87d5d14b51d2a0e16c3da738a1368da8da8c84ed9f1f271"
+      "sourceDigest": "sha256:786b14f46d2b83b42fdeea64167653d715614c04989e3f17c9de9419bb617243"
     },
     "CAP-064": {
       "key": "bootstrap.ts",
@@ -616,7 +616,7 @@
       "requirement": "无。插件不实现渲染步骤。",
       "conflict": "布局是确定的近似值，不是 Mermaid 的排版。`chart.mmd` 仍是权威产物；无法解析的行按行号报错，不猜测。",
       "residual": "交叉边与自环只画一条近似曲线；复杂图的可读性不如 Pele 的在线渲染。",
-      "sourceDigest": "sha256:fc315f98ff60abd84409f1e9ca9aa0440627119715911432f11aa59e96dcdd7d",
+      "sourceDigest": "sha256:79763c843c85f89e06fd37d4ec4339bed3abf6058e91c2c848a793c243f95f76",
       "dshImplementation": "src/chart.ts",
       "dshTests": "tests/chart.test.ts"
     },

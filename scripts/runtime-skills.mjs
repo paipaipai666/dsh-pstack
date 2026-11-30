@@ -14,5 +14,5 @@ export const RUNTIME_DROPPED_FILES = {
     "worktree-audit.sh",
   ]),
   "show-me-your-work": new Set(["log.sh"]),
-  statechart: new Set(["statechart"]),
+  statechart: new Set(["statechart", "lean/Extract.lean"]),
 };

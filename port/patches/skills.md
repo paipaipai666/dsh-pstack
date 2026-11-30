@@ -135,13 +135,13 @@ pstack_script({ id: "statechart", args: ["SPEC.tla", "--config", "FILE", "--view
 **Find**
 
 ```text
-`scripts/statechart.ts` is TypeScript, so run it with a runtime that can execute TypeScript. `scripts/statechart` is a POSIX shell script that picks one. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later.
+`scripts/statechart.ts` is TypeScript, so run it with a runtime that executes TypeScript. `scripts/statechart` is a POSIX shell script that picks Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later.
 ```
 
 **Replace**
 
 ```text
-The `pstack_script` `statechart` id runs the shipped JavaScript under the Host's Node runtime, on every platform. It needs no launcher: `pstack_script` starts Node itself, so the POSIX `scripts/statechart` and the native Windows command above do not apply.
+The `pstack_script` `statechart` id runs the shipped JavaScript on the Host's own Node runtime, on every platform. Lean 4 needs a `v4.34.1` toolchain: `LEAN_SYSROOT`, or `lean` and `lake` on the Host's PATH, or `mise` with network access. Without one, the Lean mode reports the missing toolchain and exits 2; TLA+ mode is unaffected.
 ```
 
 ## `skills/statechart/SKILL.md`
@@ -149,14 +149,44 @@ The `pstack_script` `statechart` id runs the shipped JavaScript under the Host's
 **Find**
 
 ```text
-Render charts with Pele. When the user asks for an image, or a chart is too large to read as text, follow `references/render.md`. Do not use a different renderer unless the user asks for it.
+Render charts with Pele. When the operator asks for an image, or a chart is too large to read as text, follow `references/render.md`. Do not use a different renderer unless the operator asks for it.
 ```
 
 **Replace**
 
 ```text
-Render charts with `pstack_chart`. When the user asks for an image, or a chart is too large to read as text, follow `references/render.md`. It is the only renderer; do not install Pele or another renderer unless the user asks for a different one.
+Render charts with `pstack_chart`. When the operator asks for an image, or a chart is too large to read as text, follow `references/render.md`. It is the only renderer; do not install Pele or another renderer unless the operator asks for a different one.
 ```
+
+## `skills/statechart/SKILL.md`
+
+**Find**
+
+```text
+<skill dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]
+```
+
+**Replace**
+
+```text
+pstack_script({ id: "statechart", args: ["FILE.lean", "THEOREM", "--view", "FILE", "--tactics", "--out", "DIR"] })
+```
+
+## `skills/statechart/SKILL.md`
+
+**Find**
+
+```text
+- Toolchain lookup checks `LEAN_SYSROOT`, then `lean` and `lake` on `PATH` from the package root, then a pinned `mise` `http:lean` install for `v4.34.1`. Every resolved binary must report `v4.34.1`; any other pin or binary version exits 2.
+```
+
+**Replace**
+
+```text
+- Toolchain lookup checks `LEAN_SYSROOT`, then `lean` and `lake` on `PATH` from the package root, then a pinned `mise` `http:lean` install for `v4.34.1`. Every resolved binary must report `v4.34.1`; any other pin or binary version exits 2.
+- A file under a Lake package uses `lake setup-file`, so its `import` lines resolve. A standalone file with no `lakefile` must not import anything: with no package there is no search path for an import, so the command says so and exits 2 instead of guessing one.
+```
+
 
 ## `skills/poteto-mode/playbooks/worktree-cleanup.md`
 

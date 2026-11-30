@@ -1,9 +1,9 @@
 # 决策：上游 release 只在 rc 基线上无人审批同步
 
-Status: proposed
+Status: accepted
 Date: 2026-11-30
 Scope: .github/workflows/upstream-sync.yml, scripts/release-gate.*, scripts/release-sync-issue.*, docs/fork/RELEASE.md, docs/fork/VERIFY.md, docs/fork/upstream-base.json, REVIEW.md, tests/release-gate.test.ts, tests/release-sync-issue.test.ts
-Implemented-by: -
+Implemented-by: PR #20
 Review: 2026-11-30
 
 ## 背景

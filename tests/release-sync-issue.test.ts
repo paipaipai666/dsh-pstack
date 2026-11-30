@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import type { GateVerdict } from "../scripts/release-gate.mjs";
-import { normalizeVersion, planSync, renderIssueBody } from "../scripts/release-sync-issue.mjs";
+import {
+  defaultAssignee,
+  normalizeVersion,
+  planSync,
+  renderIssueBody,
+} from "../scripts/release-sync-issue.mjs";
 
 const runGate: GateVerdict = {
   verdict: "run",
@@ -127,5 +132,10 @@ describe("release sync issue", () => {
     });
     expect(plan.action).toBe("update");
     expect(plan.comment).toBe(null);
+  });
+
+  it("assigns the issue from the repository name, not the api user", () => {
+    expect(defaultAssignee("paipaipai666/dsh-pstack")).toBe("paipaipai666");
+    expect(defaultAssignee("solo")).toBe("solo");
   });
 });

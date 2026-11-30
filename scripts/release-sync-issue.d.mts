@@ -19,6 +19,7 @@ export interface SyncPlan {
 }
 
 export function normalizeVersion(value: unknown): string;
+export function defaultAssignee(repo: unknown): string;
 export function renderIssueBody(input: {
   target: string;
   forkVersion: string;

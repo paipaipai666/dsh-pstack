@@ -55,6 +55,8 @@ issue 标题固定为 `Upstream release: <tag>`。目标变了（例如先 `rc.1
 
 一次 release 是**一个 issue、一个 PR**。阶段是 PR 里的提交，不拆成多个 issue。
 
+运行前提：worker 的 `lease_ttl` 与 `stale_running_timeout` 要大于 `release-sync` 的 4 小时预算（建议 6 小时），否则宿主重启或第二台 worker 会接管仍在运行的任务。
+
 ## 完成与关闭
 
 完成条件是三件事同时成立：
@@ -78,5 +80,5 @@ issue 标题固定为 `Upstream release: <tag>`。目标变了（例如先 `rc.1
 |---|---|
 | `scripts/release-gate.mjs` | rc-only 判定，输出 run / hold |
 | `scripts/release-sync-issue.mjs` | 生成器的 issue 生命周期（create / update / hold / close） |
-| `docs/fork/upstream-base.json` | 机器戳：当前跟到哪个 release、pstack、dsh |
+| `docs/fork/upstream-base.json` | 机器戳：当前跟到哪个上游 release |
 | `.github/workflows/upstream-sync.yml` | 每日检查入口 |

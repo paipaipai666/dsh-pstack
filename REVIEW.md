@@ -27,7 +27,7 @@
 
 ## release 同步的额外要求
 
-- `docs/fork/upstream-base.json` 的 `release` 必须等于本次目标 tag，`pstack`、`dsh` 与仓库实际 pin 一致。
+- `docs/fork/upstream-base.json` 的 `release` 必须等于本次目标 tag；pstack 与 dsh 的版本以 `package.json`、`pnpm-workspace.yaml` 的实际 pin 为准，不写进这份戳。
 - DSH 基线只跟 **rc**：`engines.dsh`、catalog、CI 安装版本里出现 alpha 版本就是 Important。
 - 上游 `engines.node` 高于 CI 的 Node pin 时，PR 必须显式列出这一处 CI 改动；`scripts/**`、`.github/**` 受 `gate-approved` 保护，merge 时由人加标签。
 - 若上游改掉了目录结构或生成器，审查重点是「fork 侧的私有增量（`runtime/`、`src/` 里的 fork 工具、`scripts/` 门禁）有没有在新的结构上被重新接上」，而不是上游自身的改动。

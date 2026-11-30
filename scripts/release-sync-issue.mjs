@@ -23,6 +23,10 @@ export function normalizeVersion(value) {
     .replace(/^v/, "");
 }
 
+export function defaultAssignee(repo) {
+  return String(repo ?? "").split("/")[0];
+}
+
 export function renderIssueBody({ target, forkVersion, gate }) {
   const lines = [];
   lines.push(`Upstream \`l246804/dsh-pstack\` published \`${target}\`.`);
@@ -223,7 +227,7 @@ async function main() {
     return;
   }
   ensureLabels(repo);
-  const assignee = gh(["api", "user", "--jq", ".login"]).trim();
+  const assignee = readOption(argv, "assignee") || defaultAssignee(repo);
   applyPlan(repo, plan, assignee, existing);
 }
 

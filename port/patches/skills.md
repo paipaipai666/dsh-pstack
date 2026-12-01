@@ -135,13 +135,13 @@ pstack_script({ id: "statechart", args: ["SPEC.tla", "--config", "FILE", "--view
 **Find**
 
 ```text
-`scripts/statechart.ts` is TypeScript, so run it with a runtime that executes TypeScript. `scripts/statechart` is a POSIX shell script that picks Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later.
+`scripts/statechart` runs `scripts/statechart.ts` with Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later. The first positional argument picks TLA+ or Lean 4 mode. `--out DIR` must be new or empty in both modes.
 ```
 
 **Replace**
 
 ```text
-The `pstack_script` `statechart` id runs the shipped JavaScript on the Host's own Node runtime, on every platform. Lean 4 needs a `v4.34.1` toolchain: `LEAN_SYSROOT`, or `lean` and `lake` on the Host's PATH, or `mise` with network access. Without one, the Lean mode reports the missing toolchain and exits 2; TLA+ mode is unaffected.
+The `pstack_script` `statechart` id runs the shipped JavaScript on the Host's own Node runtime, on every platform. `--out DIR` must be new or empty in both modes. Lean 4 needs a `v4.34.1` toolchain: `LEAN_SYSROOT`, or `lean` and `lake` on the Host's PATH, or `mise` with network access. Without one, the Lean mode reports the missing toolchain and exits 2; TLA+ mode is unaffected.
 ```
 
 ## `skills/statechart/SKILL.md`
@@ -149,7 +149,7 @@ The `pstack_script` `statechart` id runs the shipped JavaScript on the Host's ow
 **Find**
 
 ```text
-Render charts with Pele. When the operator asks for an image, or a chart is too large to read as text, follow `references/render.md`. Do not use a different renderer unless the operator asks for it.
+Render charts with Pele per `references/render.md` when the operator asks for an image or a chart is too large to read as text. Do not use another renderer unless the operator asks for it.
 ```
 
 **Replace**
@@ -177,13 +177,14 @@ pstack_script({ id: "statechart", args: ["FILE.lean", "THEOREM", "--view", "FILE
 **Find**
 
 ```text
-- Toolchain lookup checks `LEAN_SYSROOT`, then `lean` and `lake` on `PATH` from the package root, then a pinned `mise` `http:lean` install for `v4.34.1`. Every resolved binary must report `v4.34.1`; any other pin or binary version exits 2.
+- Toolchain lookup checks `LEAN_SYSROOT`, then `lean` and `lake` on `PATH` from the package root, then a pinned `mise` `http:lean` install for `v4.34.1`. Every resolved binary must report `v4.34.1`. Any other pin or version exits 2.
+- Runs on a Lake package call `lake setup-file` in place. `lake setup-file` writes the gitignored `.lake/` folder and may create `lake-manifest.json` when the package has none. Copy the Lake package into a temporary folder first so `.lake/` stays out of your checkout.
 ```
 
 **Replace**
 
 ```text
-- Toolchain lookup checks `LEAN_SYSROOT`, then `lean` and `lake` on `PATH` from the package root, then a pinned `mise` `http:lean` install for `v4.34.1`. Every resolved binary must report `v4.34.1`; any other pin or binary version exits 2.
+- Toolchain lookup checks `LEAN_SYSROOT`, then `lean` and `lake` on `PATH` from the package root, then a pinned `mise` `http:lean` install for `v4.34.1`. Every resolved binary must report `v4.34.1`. Any other pin or version exits 2.
 - A file under a Lake package uses `lake setup-file`, so its `import` lines resolve. A standalone file with no `lakefile` must not import anything: with no package there is no search path for an import, so the command says so and exits 2 instead of guessing one.
 ```
 

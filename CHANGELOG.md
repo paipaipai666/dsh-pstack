@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.9
+
+同步上游 pstack 0.15.50（`upstream/cursor-plugins` 提交 `eb55343a`）。DSH 范围与兼容键 `dsh-0.2.2-rc.2+port-v1` 不变，因此是在同一基线上的补丁版本。
+
+### Changed
+
+- 上游 0.15.50 只有一个提交 `docs(pstack): tighten statechart skill prose (#1389)`：把 `skills/statechart/SKILL.md` 与 `skills/statechart/references/render.md` 的正文改成更短的句子，并升两个 `plugin.json` 的版本号。入口、参数、退出码与产物文件都没有变，因此 `pstack_script` 的 `statechart` id 与 `port/dsh.md` 的适配行不动。
+- `port/audit.md` 与 `port/audit.lock.json` 以普通更新（`normal`）移到基线 `dsh-0.2.2-rc.5@pstack-eb55343a`。只有 `CAP-055`（`mise`）、`CAP-056`（`tlc`）、`CAP-063`（`statechart`）与 `CAP-065`（`Pele`）的 `sourceDigest` 变化，4 项的推荐与处置原样沿用，其余 63 项源未变。审核记录新增本轮变化小节，`mise`（`skills/statechart/SKILL.md:25` → `:23`）与 `Pele`（`:132` → `:129`）的引用改指新行号，217 条引用全部成立。
+- `port/patches/skills.md` 的三个 `Find` 改为上游新原文的整段：`Run` 段、`Render charts with Pele` 段，以及 Lean 工具链一条（旧锚点是「已替换的文本 + 后补的 Lake 一条」，上游把该条改成分号后逐字节失配）。替换文案不变，`/statechart` 仍经 `pstack_script` 调用、仍由 `pstack_chart` 出图。
+- README 徽章与兼容表、`FORK.md`、`docs/fork/STATUS.md`、`docs/fork/COMPATIBILITY.md`、`docs/fork/AUDIT.md` 记录 0.15.50 与包版本 0.5.9。
+
+### Notes
+
+- `port/overrides/skills/statechart/references/render.md` 整份覆盖上游同名文件，上游重写的开头段落不会进入生成树，本轮无需改动。该覆盖文件同时不保留上游的 `## Colors` 一节：`--pele-*` CSS 变量、明暗两套规则与每个信任类一条状态的样式都不在生成树里，`pstack_chart` 只读 `.mmd` 的 `classDef`/`class` 并用固定浅色调色板。
+
 ## 0.5.8
 
 同步上游 pstack 0.15.49（`upstream/cursor-plugins` 提交 `4d5593ed`）。DSH 范围与兼容键 `dsh-0.2.2-rc.2+port-v1` 不变，因此是在同一基线上的补丁版本。

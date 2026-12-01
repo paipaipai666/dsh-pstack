@@ -6,7 +6,7 @@
 
 - DSH：`@deepseek-ai/dsh` 0.2.2-rc.5。
 - 能力基线：DSH Web profile 的标准模式。headless 只用于 playground 自动化，不参与能力判定。
-- pstack：`upstream/cursor-plugins` 提交 `4d5593ed7f5d978ab643800443aad3d8c131d289`，插件版本 0.15.49。上游给 `/statechart` 增加 Lean 4 证明编译，重写技能正文与 `references/render.md`，其余能力不重算。上一个审核基线为 `dsh-0.2.2-rc.5@pstack-9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc`，本轮为普通更新（`normal`），沿用兼容键 `dsh-0.2.2-rc.2+port-v1`。
+- pstack：`upstream/cursor-plugins` 提交 `eb55343ae3a4756eb49fee9367d1e870992414b4`，插件版本 0.15.50。上游只把 `statechart` 技能正文与 `references/render.md` 的措辞收紧为更短的句子，没有新增或删除能力，也没有改脚本。上一个审核基线为 `dsh-0.2.2-rc.5@pstack-4d5593ed7f5d978ab643800443aad3d8c131d289`，本轮为普通更新（`normal`），沿用兼容键 `dsh-0.2.2-rc.2+port-v1`。
 - 审核日期：2026-11-30。
 - 工具清单取自运行时 `Tool.listTools`。官方插件状态取自当前 Web profile 的 `dsh.profile.bundles`。
 - `list_subagent_models` 由 `@deepseek-ai/dsh-tool-subagent` 的 `modelDiscovery` 注册。`modelDiscovery` 为 false 时工具根本不注册，不是隐藏或空列表。默认 false，Web 与 Desktop 标准预设设为 true，headless、SDK、ACP 不包含。
@@ -28,11 +28,11 @@
 | LiveShare 桌面 tunnel worker 改用 `ELECTRON_RUN_AS_NODE` | `dsh-liveshare` 只在桌面端分享链路生效 | 与 pstack 能力无关，67 项均不涉及 |
 | Web 端 DeepSeek 模型默认使用服务端 Messages 搜索 | 搜索由 DSH 默认行为决定，不按次收费；其他模型仍走 DeepSeek Search API | 上游 pstack 没有映射 Web 搜索工具，`port/dsh.md` 与任何处置都不需要改 |
 
-本轮不改 `package.json` 的 `engines.dsh`（仍为 `>=0.2.2-rc.2`）与 `baseline.compatibilityKey`：rc.5 没有移除或改变任何被映射的 API，兼容范围不变。`baseline.id` 更新为 `dsh-0.2.2-rc.5@pstack-0b46ec399d55f2829e88822998f53b84944837d3`。
+本轮不改 `package.json` 的 `engines.dsh`（仍为 `>=0.2.2-rc.2`）与 `baseline.compatibilityKey`：rc.5 没有移除或改变任何被映射的 API，兼容范围不变。运行时复核那一轮把 `baseline.id` 记为 `dsh-0.2.2-rc.5@pstack-0b46ec399d55f2829e88822998f53b84944837d3`，随后两轮 pstack 同步各自前移，当前值为 `dsh-0.2.2-rc.5@pstack-eb55343ae3a4756eb49fee9367d1e870992414b4`，以 `port/audit.lock.json` 为准。
 
 ## 处置状态
 
-本轮已确认处置 67 项，沿用 0.15.43 基线以来的处置结论。0.15.43 的普通更新删除了 `check-plan`，其能力此前已标为已移除并从活动 lock 删除，历史只留在 Git 提交里；0.15.44 至 0.15.49 没有删除能力。0.15.49 的 Lean 4 证明编译落在 `Skill`（CAP-004）、`statechart`（CAP-063）、`mise`（CAP-055）、`tlc`（CAP-056）与 `Pele`（CAP-065）的既有处置内，没有新增能力项；上述 5 项按新基线重取证据后处置不变，`直接映射` 36、`官方插件` 3、`插件实现` 21、`舍弃` 8 的分布也不变。
+本轮已确认处置 67 项，沿用 0.15.43 基线以来的处置结论。0.15.43 的普通更新删除了 `check-plan`，其能力此前已标为已移除并从活动 lock 删除，历史只留在 Git 提交里；0.15.44 至 0.15.50 没有删除能力。0.15.49 的 Lean 4 证明编译落在 `Skill`（CAP-004）、`statechart`（CAP-063）、`mise`（CAP-055）、`tlc`（CAP-056）与 `Pele`（CAP-065）的既有处置内；0.15.50 只改这 4 项的措辞与行号，没有新增能力项。上述 5 项（0.15.50 中为 4 项）按新基线重取证据后处置不变，`直接映射` 36、`官方插件` 3、`插件实现` 21、`舍弃` 8 的分布也不变。
 
 - `直接映射`：DSH 标准模式已经提供。
 - `官方插件`：启用 DSH 随附的官方插件即可。
@@ -182,6 +182,23 @@
 2. DSH 随附但默认未启用的官方插件。
 3. 本插件需要开发的能力。
 4. 三项都不能满足时记录为舍弃或不支持。
+
+## 本轮变化（0.15.49 → 0.15.50）
+
+普通更新，兼容键不变。上游提交 `eb55343ae3a4756eb49fee9367d1e870992414b4`（pstack 0.15.50）只有一个提交 `docs(pstack): tighten statechart skill prose (#1389)`，改动集中在 4 个文件：`pstack/.cursor-plugin/plugin.json` 与 `pstack/plugin.json` 的版本号，`pstack/skills/statechart/SKILL.md`（正文按短句重写，134 行改动），以及 `pstack/skills/statechart/references/render.md`（12 行改动）。没有新增、删除或改动脚本，没有新增能力词条。
+
+`vpx port/scan.mjs --check-lock` 只有 CAP-055（`mise`）、CAP-056（`tlc`）、CAP-063（`statechart`）、CAP-065（`Pele`）的 `sourceDigest` 变化，其余 63 项源未变，按能力 key 与 `sourceDigest` 直接沿用。扫描器仍覆盖 116 个 Markdown 文件与 71 个脚本或配置文件，与上一轮相同。
+
+| 变化 | 观察 | 处置影响 |
+|:--|:--|:--|
+| `statechart` 技能正文改为短句 | `skills/statechart/SKILL.md` 全篇重写：`description` 改为「Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid」；`Run`、`TLA+ workflow`、`Lean 4 workflow`、`Show the chart`、`Hand off` 五节都换成更短的句子，语义不变 | CAP-063 标为待复核后按新基线复核：`statechart` 的入口、参数、退出码与产物都没有变，本仓经 `pstack_script` 的 `statechart` id 调用，处置与推荐不变 |
+| 工具链与 mise 段落拆分重排 | `skills/statechart/SKILL.md:23` 起 「The first TLA+ run installs TLC and Java with mise and needs network access」，`skills/statechart/SKILL.md:38` 起 「Toolchain lookup checks `LEAN_SYSROOT`…」；旧版 25 行的同一句移到 23 行，38 行的分号改成句号 | CAP-055 与 CAP-056 的引用按新行号更新，`mise` 仍是唯一自动安装通道，处置与推荐不变 |
+| Lake 包段落改写 | `skills/statechart/SKILL.md:39` 改为 「Runs on a Lake package call `lake setup-file` in place…」，由陈述行为改为按「先复制到临时目录」的操作指引 | 本仓的 `port/patches/skills.md` 已在该段落之后补「独立文件不能有 `import`」一条，`Find` 改为覆盖整段新原文，否则生成器逐字节失配 |
+| 渲染段落改写 | `skills/statechart/SKILL.md:129` 由 「Render charts with Pele. When the operator asks…」改为「Render charts with Pele per `references/render.md` when…」。上游仍把 Pele 当唯一渲染器 | CAP-065 的引用改指 129 行；`port/patches/skills.md` 的 `Find` 改为整段新原文，替换文案不变，仍指向 `pstack_chart` |
+| `references/render.md` 首段落改为操作步骤 | `skills/statechart/references/render.md:3` 起把安装 Pele、按 `.mmd` 命名写 SVG、传 `render` 选项与 `PeleError` 处理写成一句短口令，`Colors` 一节把三种标记规则合并成一段 | 本仓用 `port/overrides/skills/statechart/references/render.md` 整份覆盖，不经过该段落，无需改动；该文件仍能画 TLA+ 与 Lean 4 两个子集 |
+| 版本号 | `pstack/plugin.json` 与 `pstack/.cursor-plugin/plugin.json` 由 0.15.49 升到 0.15.50 | 两份 README 的徽章与兼容表、`FORK.md`、`docs/fork/STATUS.md`、`docs/fork/COMPATIBILITY.md`、`docs/fork/AUDIT.md` 同步到 0.15.50；`docs/fork/upstream-base.json` 记录的是 l246804 仓库的 release tag，不是 pstack 版本，本轮不动 |
+
+本轮不改 `package.json` 的 `engines.dsh`（仍为 `>=0.2.2-rc.2`）与 `baseline.compatibilityKey`（仍为 `dsh-0.2.2-rc.2+port-v1`）：0.15.50 没有新增、删除或改变任何被映射的能力。`baseline.id` 更新为 `dsh-0.2.2-rc.5@pstack-eb55343ae3a4756eb49fee9367d1e870992414b4`，`baseline.previous` 指向 `dsh-0.2.2-rc.5@pstack-4d5593ed7f5d978ab643800443aad3d8c131d289`。
 
 ## 本轮变化（0.15.48 → 0.15.49）
 
@@ -1329,7 +1346,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/statechart/scripts/run.ts:189`、`skills/statechart/scripts/run.ts:192`、`skills/statechart/scripts/lean/run.ts:230`、`skills/statechart/SKILL.md:25` |
+| 📍 使用位置 | `skills/statechart/scripts/run.ts:189`、`skills/statechart/scripts/run.ts:192`、`skills/statechart/scripts/lean/run.ts:230`、`skills/statechart/SKILL.md:23` |
 | 🖱️ Cursor 行为 | `statechart` 首次运行用 mise 安装 TLC 与 Java。 |
 | 🧰 标准模式 | 本机有 mise。 |
 | 🧩 官方插件 | 无。 |
@@ -1495,7 +1512,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/statechart/references/render.md:3`、`skills/statechart/references/render.md:7`、`skills/statechart/references/render.md:13`、`skills/statechart/SKILL.md:132` |
+| 📍 使用位置 | `skills/statechart/references/render.md:3`、`skills/statechart/references/render.md:7`、`skills/statechart/references/render.md:13`、`skills/statechart/SKILL.md:129` |
 | 🖱️ Cursor 行为 | statechart 用 npm 包 `pele@1.9.0` 把 `.mmd` 渲染成 SVG，API 在 `https://pele.run/api`。0.15.49 起要渲染的文件按模式分成 `chart.mmd`（TLA+）与 `lemmas.mmd`/`proof.mmd`（Lean 4 `flowchart TD`），`render.md` 为后者新增 `target`/`goalRoot`/`sorry`/`error`/`native` 等类的配色。 |
 | 🧰 标准模式 | DSH 标准模式没有图表渲染器。`statechart` 把颜色写进 `chart.mmd` 的 `classDef`/`class` 行，缺的只是一个画笔。 |
 | 🧩 官方插件 | 无。社区 `dsh-plugin-mermaid-gb-svg` 按固定约定转 SVG，不认 statechart 的标注配色。 |
@@ -1556,7 +1573,7 @@
 | SCR-001 | `skills/poteto-mode/scripts/watch-pr/watch-pr` | babysit 与 shipping 的 PR 轮询，见 `skills/poteto-mode/playbooks/babysit.md:12` | `#!/usr/bin/env bun` | `gh`、`git` | 首次运行 `bun install --frozen-lockfile` 写 `node_modules`，需要网络 | bun 可用，gh 2.100.0 可用 | 需要 gh 登录与网络 |
 | SCR-002 | `skills/poteto-mode/scripts/worktree-audit.sh` | worktree-cleanup 的工作树分类，见 `skills/poteto-mode/playbooks/worktree-cleanup.md:3` | `#!/usr/bin/env bash` | `git`、`gh`、`awk`、`du`、`stat`、`date`、`head`、`sort` | 只读审计；可能执行 `git fetch` | bash 与 git 可用 | gh 未登录时 PR 状态缺失 |
 | SCR-003 | `skills/show-me-your-work/scripts/log.sh` | show-me-your-work 的 TSV 决策日志，见 `skills/show-me-your-work/SKILL.md:38` | `#!/usr/bin/env bash` | `date`、`mkdir`、`printf`、`tr` | 追加写日志文件 | 可用 | 无 |
-| SCR-004 | `skills/statechart/scripts/statechart` | TLA+ 模型检查与 Mermaid 状态图，见 `skills/statechart/SKILL.md:14` | `#!/bin/sh`，依次尝试 node、bun、deno | `mise`、`java`、`tlc` | 首次 `mise install` 需要网络，写临时目录与输出目录 | node、bun、mise 可用，tlc 缺失 | 需要网络安装 TLC 与 `java@temurin-25` |
+| SCR-004 | `skills/statechart/scripts/statechart` | TLA+ 模型检查与 Mermaid 状态图，见 `skills/statechart/SKILL.md:13` | `#!/bin/sh`，依次尝试 node、bun、deno | `mise`、`java`、`tlc` | 首次 `mise install` 需要网络，写临时目录与输出目录 | node、bun、mise 可用，tlc 缺失 | 需要网络安装 TLC 与 `java@temurin-25` |
 | SCR-005 | `skills/statechart/scripts/test/java.ts` | statechart 的 Java 测试辅助，调用 `ConfigOracle.java` 与 `tlc2.TLC` | `#!/usr/bin/env node` | `java`、`tlc2.TLC` | 只读测试 | java 17 可用，TLC 由 mise 安装 | 无 TLC 时不可用 |
 | SCR-006 | `automations/benny` | 问题分诊与复现自动化，依赖 Slack、Cursor Automations 与 webhook | Cursor Automations | Cursor 平台 | routine 与 webhook | 不可用 | 上游 `claude-code.md` 排除 Automations，按平台排除项处理 |
 

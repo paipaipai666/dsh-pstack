@@ -101,6 +101,7 @@ export default defineConfig({
       },
       typecheck: {
         command: "tsc --noEmit -p tsconfig.json",
+        cache: false,
       },
       generate: {
         command: "vpx port/generate.mjs",

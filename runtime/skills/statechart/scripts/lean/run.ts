@@ -121,11 +121,10 @@ export function findPackageRoot(leanFile: string): PackageRoot {
   }
 }
 
-const extractorDir = () =>
-  import.meta.url.endsWith(".ts") ? import.meta.dirname : path.join(import.meta.dirname, "..");
-
 const leanVersionOf = (file: string | undefined) =>
   file ? parseLeanToolchain(fs.readFileSync(file, "utf8")) : undefined;
+
+export const extractorPath = () => path.join(import.meta.dirname, "Extract.lean");
 
 type Toolchain = {
   lean: string;
@@ -315,14 +314,7 @@ async function hostedExtract(
     const toolchain = await resolveToolchain({ pkgDir: tmpDir, pinnedVersion: pinned, signal });
     const res = await runChild({
       file: toolchain.lean,
-      args: [
-        "--run",
-        path.join(extractorDir(), "Extract.lean"),
-        setupPath,
-        outPath,
-        path.basename(copy),
-        ...theorems,
-      ],
+      args: ["--run", extractorPath(), setupPath, outPath, path.basename(copy), ...theorems],
       cwd: tmpDir,
       env: toolchain.env,
       signal,
@@ -413,7 +405,7 @@ export async function extractFactsBatch(input: {
     const setupPath = path.join(tmpDir, "setup.json");
     const outPath = path.join(tmpDir, "facts.ndjson");
     fs.writeFileSync(setupPath, setupJson, "utf8");
-    const extractor = path.join(extractorDir(), "Extract.lean");
+    const extractor = extractorPath();
     const relFile = path.relative(pkg.dir, absFile) || path.basename(absFile);
     const res = await runChild({
       file: toolchain.lean,

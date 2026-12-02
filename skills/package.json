@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare": "skills experimental_sync -y -a universal --copy"
+    "prepare": "node ../scripts/sync-skills.mjs --workspace"
   },
   "devDependencies": {
     "skills": "catalog:agentic"

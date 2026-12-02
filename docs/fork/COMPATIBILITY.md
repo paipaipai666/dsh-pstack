@@ -76,14 +76,20 @@
   `RUNTIME_DROPPED_FILES.statechart` because a compiled `.mjs` build cannot produce it, and
   `scripts/replace-runtime-scripts.mjs` copies it from the generated tree back into the shipped
   `scripts/lean/` after the replace, so an installed package keeps the extractor beside
-  `run.mjs`. `tests/runtime-shipping.test.ts` asserts the file is present after a build.
+  `run.mjs`. The compiled entry resolves it with `import.meta.dirname`, and the generated and
+  shipped trees both keep it beside `run`; `tests/runtime-shipping.test.ts` asserts the file is
+  present after a build, and `hosted-extract.test.ts` imports the shipped `run.mjs` and checks
+  the resolved path on every platform.
 - The entry sets `STATECHART_HOSTED_EXTRACTOR=1`, and that path copies the Lean file into a scratch
-  folder, writes the `setup.json` a bare setup needs, pins the toolchain from the caller's or the
-  file's `lean-toolchain`, and runs `lean --run <scripts>/lean/Extract.lean`. A file with `import`
-  lines has no search path outside a Lake package, so this path reports that and exits 2 instead of
-  running `lake setup-file` against the host repository. `statechart.test.ts` covers the replay
-  case in the gate; its `LEAN_SYSROOT` case runs the real extractor wherever a `v4.34.1`
-  toolchain is installed.
+  folder, writes the `setup.json` a bare setup needs, pins the toolchain from the file's nearest
+  `lean-toolchain`, and runs `lean --run <scripts>/lean/Extract.lean`. A file with `import` lines
+  has no search path outside a Lake package, so this path reports that and exits 2 instead of
+  running `lake setup-file` against the host repository. `hosted-extract.test.ts` drives the
+  shipped entry with a fake `lean` that records argv, cwd, and env, so the setup file, copied
+  source, and pinned toolchain are checked without installing Lean. `test:runtime`, which
+  `vps:check` and CI run, covers the replay case; its `LEAN_SYSROOT`/PATH case runs the shipped
+  entry with the real extractor on Windows and POSIX where a `v4.34.1` toolchain is installed,
+  and skips otherwise.
 - `pstack_chart` parses the flowcharts those backends emit: `[]`, `()`, `{{}}`, `(())`, and
   `([])` nodes inside `subgraph` blocks, with `-->` and `==>` edges and `classDef`/`class` colours.
   `tests/chart.test.ts` parses and renders all 19 Lean corpus charts.

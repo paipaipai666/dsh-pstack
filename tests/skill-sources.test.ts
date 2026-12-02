@@ -1,6 +1,19 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
+
+import { lockMismatches, skillFolderHash } from "../scripts/skills-lock.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /** Skills this repository uses itself, synced by the root `prepare` script. */
@@ -95,6 +108,50 @@ describe("declared skill sources", () => {
       if (shared) {
         expect(entry.computedHash, `the two locks disagree on ${name}`).toBe(shared.computedHash);
       }
+    }
+  });
+
+  it("recomputes every computedHash from the synced skill folders", () => {
+    expect(lockMismatches()).toEqual([]);
+  });
+
+  it("hashes CRLF text the same as LF text", () => {
+    const dir = mkdtempSync(join(tmpdir(), "skill-hash-"));
+    try {
+      const lf = join(dir, "lf");
+      const crlf = join(dir, "crlf");
+      mkdirSync(lf);
+      mkdirSync(crlf);
+      writeFileSync(join(lf, "SKILL.md"), "# Skill\n\nBody\n");
+      writeFileSync(join(crlf, "SKILL.md"), "# Skill\r\n\r\nBody\r\n");
+      expect(skillFolderHash(crlf)).toBe(skillFolderHash(lf));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("restores the workspace lock when the sync command fails", () => {
+    const lock = join(ROOT, "skills", "skills-lock.json");
+    const before = readFileSync(lock);
+    const dir = mkdtempSync(join(tmpdir(), "sync-skills-"));
+    const fake = join(dir, process.platform === "win32" ? "fake-skills.cmd" : "fake-skills.sh");
+    const script =
+      process.platform === "win32"
+        ? `@echo corrupted> "${lock}"\r\n@exit /b 1\r\n`
+        : `#!/bin/sh\nprintf corrupted > "${lock}"\nexit 1\n`;
+    writeFileSync(fake, script);
+    if (process.platform !== "win32") chmodSync(fake, 0o755);
+    try {
+      const result = spawnSync(
+        process.execPath,
+        [join(ROOT, "scripts", "sync-skills.mjs"), "--workspace"],
+        { encoding: "utf8", env: { ...process.env, SKILLS_BIN: fake } },
+      );
+      expect(result.status).toBe(1);
+      expect(readFileSync(lock)).toEqual(before);
+    } finally {
+      writeFileSync(lock, before);
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });

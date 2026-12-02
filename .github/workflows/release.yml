@@ -36,7 +36,8 @@ jobs:
           VERSION="$(node -p "require('./package.json').version")"
           PACKAGE="$(node -p "require('./package.json').name")"
           SHOULD_RELEASE="false"
-          if output="$(npm view "$PACKAGE@$VERSION" version 2>&1)"; then
+          REGISTRY_DIR="${RUNNER_TEMP:-/tmp}"
+          if output="$(cd "$REGISTRY_DIR" && npm view "$PACKAGE@$VERSION" version 2>&1)"; then
             SHOULD_RELEASE="false"
           elif printf '%s' "$output" | grep -qE 'E404|404 Not Found'; then
             SHOULD_RELEASE="true"

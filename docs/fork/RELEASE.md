@@ -10,7 +10,7 @@
 | DSH 基线 | **只跟 rc 通道**；alpha 不进 catalog、不进 `engines.dsh`、不进 CI 安装版本 |
 | 内容同步 | `pstack-update`（`cursor/plugins` 的 pstack 版本）与 release 同步互不影响，等待期内照常执行 |
 | 启动审批 | 不需要。release 任务可以无人审批启动 |
-| 发布 | **人工确认**：merge、`npm publish`、GitHub release 三件事都由人完成 |
+| 发布 | merge 可自动。稳定版先发 `next`，人工跑 `npm dist-tag add <pkg>@<version> latest`；rc/alpha 自动发对应 tag；GitHub release 由 workflow 生成 |
 | 失败 | 门禁连续三轮不过就停，交给人，不无限重试 |
 
 ## 判定规则
@@ -66,6 +66,17 @@ issue 标题固定为 `Upstream release: <tag>`。目标变了（例如先 `rc.1
 - 兼容表、`CHANGELOG.md`、包版本已经按仓库规则更新。
 
 生成器每天读 `docs/fork/upstream-base.json`：`release` 与最新 tag 一致时自动关闭这个 issue。没有这个机器戳，开着的旧 issue 会永久压制新 release 的 issue。
+
+## 发布标签
+
+`release.yml` 从版本后缀选 npm dist-tag：
+
+- 无后缀，例如 `0.6.0`：发到 `next`，**不移动** `latest`。人工确认后执行：
+  `npm dist-tag add @paipaipai666/dsh-pstack@0.6.0 latest`
+- `-rc.N`：发到 `rc`。
+- `-alpha.N`：发到 `alpha`。
+
+`npm publish` 不传 `--tag` 会把 `latest` 指过去，所以发布步骤必须显式带 tag。`latest` 只接受无预发布后缀的版本。
 
 ## 与其他门禁的关系
 

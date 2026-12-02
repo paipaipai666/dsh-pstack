@@ -34,10 +34,11 @@ jobs:
         shell: bash
         run: |
           VERSION="$(node -p "require('./package.json').version")"
+          PACKAGE="$(node -p "require('./package.json').name")"
           SHOULD_RELEASE="false"
-          if [ "${{ github.ref_type }}" = "tag" ]; then
-            SHOULD_RELEASE="true"
-          elif ! git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+          if npm view "$PACKAGE@$VERSION" version >/dev/null 2>&1; then
+            SHOULD_RELEASE="false"
+          else
             SHOULD_RELEASE="true"
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -87,6 +88,10 @@ jobs:
         shell: bash
         run: |
           VERSION="$(node -p "require('./package.json').version")"
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "Tag v$VERSION already exists; leaving it in place."
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag "v$VERSION"
@@ -110,11 +115,15 @@ jobs:
             PRERELEASE="${VERSION#*-}"
             TAG="${PRERELEASE%%.*}"
           else
-            TAG="latest"
+            TAG="next"
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "Publishing $VERSION with dist-tag: $TAG"
+          if [ "$TAG" = "next" ]; then
+            echo "promote=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Stable release published to next; run npm dist-tag add $(node -p "require('./package.json').name")@$VERSION latest after review."
+          fi
 
       - name: Publish to npm
         # `prepublishOnly` in package.json runs `vp run build` here, before the
@@ -129,6 +138,23 @@ jobs:
             --no-git-checks \
             --provenance \
             --tag "${{ steps.dist-tag.outputs.tag }}"
+
+      - name: Stable promotion reminder
+        if: steps.dist-tag.outputs.promote == 'true'
+        run: |
+          PACKAGE="$(node -p "require('./package.json').name")"
+          VERSION="$(node -p "require('./package.json').version")"
+          {
+            echo "## Stable release published to next"
+            echo ""
+            echo "\`$PACKAGE@$VERSION\` is on the \`next\` dist-tag. \`latest\` was not moved."
+            echo ""
+            echo "Promote it after review:"
+            echo ""
+            echo "\`\`\`"
+            echo "npm dist-tag add $PACKAGE@$VERSION latest"
+            echo "\`\`\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # Runs only after a successful npm publish, so a failed publish no longer
       # leaves behind a GitHub Release for a version that never reached npm.

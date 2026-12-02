@@ -12,12 +12,18 @@ export function channelOf(version) {
   const withoutBuild = String(version ?? "").split("+")[0];
   const index = withoutBuild.indexOf("-");
   if (index < 0) return "stable";
-  const first = withoutBuild.slice(index + 1).split(".")[0].toLowerCase();
+  const first = withoutBuild
+    .slice(index + 1)
+    .split(".")[0]
+    .toLowerCase();
   return ["alpha", "beta", "rc"].includes(first) ? first : "unknown";
 }
 
 function coreOf(version) {
-  return String(version).split("-")[0].split(".").map((part) => Number(part));
+  return String(version)
+    .split("-")[0]
+    .split(".")
+    .map((part) => Number(part));
 }
 
 export function riskOf(current, target) {
@@ -72,7 +78,7 @@ async function main(argv) {
   const args = new Set(argv.slice(2));
   const bodyFile = (() => {
     const at = argv.indexOf("--body-file");
-    return at === -1 ? "" : argv[at + 1] ?? "";
+    return at === -1 ? "" : (argv[at + 1] ?? "");
   })();
   const current = parseCatalogVersion(readFileSync("pnpm-workspace.yaml", "utf8"));
   let target = null;
@@ -87,9 +93,19 @@ async function main(argv) {
   const risk = target === null ? "" : riskOf(current, target);
   const channel = target === null ? "" : channelOf(target);
   const previousChannel = channelOf(current);
-  const automerge = target !== null && risk === "patch" && channel === previousChannel && channel !== "alpha";
+  const automerge =
+    target !== null && risk === "patch" && channel === previousChannel && channel !== "alpha";
   if (bodyFile && target !== null) writeFileSync(bodyFile, renderBody(current, target));
-  const result = { current, latest: target, channel, previous_channel: previousChannel, risk, automerge, up_to_date: upToDate, error };
+  const result = {
+    current,
+    latest: target,
+    channel,
+    previous_channel: previousChannel,
+    risk,
+    automerge,
+    up_to_date: upToDate,
+    error,
+  };
   if (args.has("--github-output")) {
     for (const [key, value] of Object.entries(result)) {
       if (value === null || value === "") continue;
@@ -102,6 +118,9 @@ async function main(argv) {
   }
 }
 
-if (process.argv[1] && process.argv[1].replaceAll("\\\\", "/").endsWith("scripts/check-dsh-upstream.mjs")) {
+if (
+  process.argv[1] &&
+  process.argv[1].replaceAll("\\\\", "/").endsWith("scripts/check-dsh-upstream.mjs")
+) {
   await main(process.argv);
 }

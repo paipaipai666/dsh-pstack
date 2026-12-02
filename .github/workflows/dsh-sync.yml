@@ -38,10 +38,11 @@ jobs:
 
       - name: Compare upstream DSH
         id: check
-        run: node scripts/check-dsh-upstream.mjs --github-output --body-file /tmp/dsh-issue.md --no-fail
+        run: |
+          node scripts/check-dsh-upstream.mjs --github-output --body-file /tmp/dsh-issue.md --no-fail | tee -a "$GITHUB_OUTPUT"
 
       - name: Open or refresh the DSH sync issue
-        if: steps.check.outputs.up_to_date == false
+        if: steps.check.outputs.up_to_date == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           LATEST: ${{ steps.check.outputs.latest }}
@@ -67,7 +68,7 @@ jobs:
           gh issue create "${args[@]}"
 
       - name: Close stale DSH sync issues
-        if: steps.check.outputs.up_to_date == true
+        if: steps.check.outputs.up_to_date == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

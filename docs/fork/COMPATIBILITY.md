@@ -10,7 +10,7 @@
 | DSH version | `0.2.2-rc.5` |
 | Bundled runtime Node | `v24.21.0` |
 | Fork source | `l246804/dsh-pstack` `v0.3.0-beta.1` |
-| Upstream pstack | `0.15.49` |
+| Upstream pstack | `0.15.50` |
 
 ## Verified on 2026-11-22
 
@@ -33,6 +33,28 @@
   `port/audit.lock.json` are re-stamped to `dsh-0.2.2-rc.5@pstack-0b46ec3...` as a `normal`
   transition, because the per-capability `sourceDigest`s and all 217 references are unchanged and
   only the DSH-side facts were re-verified.
+
+## Upstream 0.15.50 (2026-11-30)
+
+- `port/audit.lock.json` moves to `dsh-0.2.2-rc.5@pstack-eb55343a...` as a `normal` transition.
+  Four capabilities changed source: `CAP-055` (`mise`), `CAP-056` (`tlc`), `CAP-063`
+  (`statechart`), and `CAP-065` (`Pele`). Their decisions and recommendations are unchanged, and
+  no capability was added or removed.
+- The upstream release is one commit, `docs(pstack): tighten statechart skill prose (#1389)`. It
+  rewrites the prose of `skills/statechart/SKILL.md` and `references/render.md` into shorter
+  sentences and bumps both `plugin.json` files. No script, flag, exit code, or output file changed,
+  so the `pstack_script` `statechart` id and its adapter row stay as they were.
+- Three `port/patches/skills.md` anchors covered text upstream rewrote: the `Run` paragraph, the
+  `Render charts with Pele` paragraph, and the Lean toolchain bullet (whose anchor used to be the
+  patched text with the extra Lake bullet appended). Each `Find` now quotes the current upstream
+  paragraph byte for byte and the replacements are unchanged, so `/statechart` still runs through
+  `pstack_script` and still renders through `pstack_chart`.
+- `port/overrides/skills/statechart/references/render.md` is unchanged. It replaces the upstream
+  page whole, so the rewritten upstream preamble never reaches the generated tree. The override is
+  7 lines and the upstream page is 229, because the override also drops upstream's `## Colors`
+  section: the `--pele-*` CSS variables, the light and dark rules, and the one state per trust
+  class. `pstack_chart` reads `classDef`/`class` from the `.mmd` and uses its own light palette, so
+  the dropped section stays dropped until the tool grows a theme parameter.
 
 ## Upstream 0.15.49 (2026-11-30)
 

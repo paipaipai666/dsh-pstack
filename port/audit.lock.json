@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "id": "dsh-0.2.2-rc.5@pstack-4d5593ed7f5d978ab643800443aad3d8c131d289",
+    "id": "dsh-0.2.2-rc.5@pstack-eb55343ae3a4756eb49fee9367d1e870992414b4",
     "compatibilityKey": "dsh-0.2.2-rc.2+port-v1",
-    "previous": "dsh-0.2.2-rc.5@pstack-9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc",
+    "previous": "dsh-0.2.2-rc.5@pstack-4d5593ed7f5d978ab643800443aad3d8c131d289",
     "transition": "normal"
   },
   "items": {
@@ -530,7 +530,7 @@
       "recommendation": "🟢 直接映射。`statechart` 首次运行用 mise 安装 TLC 与 Java。安装失败时报告工具链缺失，不跳过。",
       "conflict": "mise 与 DSH 自己的 Node 运行时管理可能各自装工具。",
       "residual": "首次安装需要网络。",
-      "sourceDigest": "sha256:4f29225bb5ec453b86de97fd8c60db0895b9b84eb256b19c54e9b434148e4b5d"
+      "sourceDigest": "sha256:d7c6e614f06dfec832fd3f256fee4f76510c3047abe694b953c3c249cef7f551"
     },
     "CAP-056": {
       "key": "tlc",
@@ -539,7 +539,7 @@
       "recommendation": "🟢 直接映射。TLC 由 mise 安装后调用。安装或下载失败时形式化验证标记为不可用，不把跳过算作通过。",
       "conflict": "TLC 由 mise 安装，版本不受 DSH 管理。",
       "residual": "离线或 mise 失败时形式化验证不可用。",
-      "sourceDigest": "sha256:585e4ae3df1bdbff3d01489a64e1d6d48162aa2f794086bdc04dcdecfe8a28e1"
+      "sourceDigest": "sha256:06787125ecaf07c7f88480e6bb9ee28deb8d86701a7def35fbc4c5ffb792702f"
     },
     "CAP-057": {
       "key": "java",
@@ -595,7 +595,7 @@
       "recommendation": "🟢 直接映射。`statechart` 原样运行。TLC、Java 或网络缺失时报告不可用，只输出 Mermaid 文本，不声称完成形式化检查。",
       "conflict": "`statechart` 与 Pele 都能出图，Pele 是外部渲染器，Mermaid 是内置文本。",
       "residual": "TLC 与 Java 需要 mise 安装，首次运行依赖网络。",
-      "sourceDigest": "sha256:786b14f46d2b83b42fdeea64167653d715614c04989e3f17c9de9419bb617243"
+      "sourceDigest": "sha256:6d221968ed517138c6fca45ac53e61fad66b377e333cc6fb12fa9f2290a95353"
     },
     "CAP-064": {
       "key": "bootstrap.ts",
@@ -616,7 +616,7 @@
       "requirement": "无。插件不实现渲染步骤。",
       "conflict": "布局是确定的近似值，不是 Mermaid 的排版。`chart.mmd` 仍是权威产物；无法解析的行按行号报错，不猜测。",
       "residual": "交叉边与自环只画一条近似曲线；复杂图的可读性不如 Pele 的在线渲染。",
-      "sourceDigest": "sha256:79763c843c85f89e06fd37d4ec4339bed3abf6058e91c2c848a793c243f95f76",
+      "sourceDigest": "sha256:df529f139cc8a5cbc8c7577a94309ebeca155b0ae60b6e8e97e3f4ee9cdcdf7d",
       "dshImplementation": "src/chart.ts",
       "dshTests": "tests/chart.test.ts"
     },

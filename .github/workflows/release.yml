@@ -36,10 +36,14 @@ jobs:
           VERSION="$(node -p "require('./package.json').version")"
           PACKAGE="$(node -p "require('./package.json').name")"
           SHOULD_RELEASE="false"
-          if npm view "$PACKAGE@$VERSION" version >/dev/null 2>&1; then
+          if output="$(npm view "$PACKAGE@$VERSION" version 2>&1)"; then
             SHOULD_RELEASE="false"
-          else
+          elif printf '%s' "$output" | grep -qE 'E404|404 Not Found'; then
             SHOULD_RELEASE="true"
+          else
+            echo "npm registry check failed; refusing to release" >&2
+            printf '%s\n' "$output" >&2
+            exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "should_release=$SHOULD_RELEASE" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,79 @@
+name: DSH sync check
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: dsh-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Check upstream DSH
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.22.1
+
+      - name: Ensure DSH sync labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create dsh-upgrade --color 1D76DB --description "DSH update pending" --force
+          gh label create risk:patch --color C5DEF5 --description "Patch-sized change" --force
+          gh label create risk:minor --color FBCA04 --description "Minor-sized change" --force
+          gh label create risk:major --color D93F0B --description "Major-sized change" --force
+          gh label create automerge --color 0E8A16 --description "Opt in to the automated review-and-merge pipeline" --force
+
+      - name: Compare upstream DSH
+        id: check
+        run: node scripts/check-dsh-upstream.mjs --github-output --body-file /tmp/dsh-issue.md --no-fail
+
+      - name: Open or refresh the DSH sync issue
+        if: steps.check.outputs.up_to_date == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LATEST: ${{ steps.check.outputs.latest }}
+          RISK: ${{ steps.check.outputs.risk }}
+          AUTOMERGE: ${{ steps.check.outputs.automerge }}
+        run: |
+          set -euo pipefail
+          existing="$(gh issue list --state open --search "Upstream DSH in:title" --json number --jq ".[0].number // empty")"
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body-file /tmp/dsh-issue.md --add-label "risk:$RISK"
+            if [ "$AUTOMERGE" = "true" ]; then
+              gh issue edit "$existing" --add-label automerge
+            else
+              gh issue edit "$existing" --remove-label automerge || true
+            fi
+            gh issue comment "$existing" --body "Target refreshed to \`$LATEST\`."
+            exit 0
+          fi
+          args=(--title "Upstream DSH: $LATEST" --body-file /tmp/dsh-issue.md --label dsh-upgrade --label "risk:$RISK")
+          if [ "$AUTOMERGE" = "true" ]; then
+            args+=(--label automerge)
+          fi
+          gh issue create "${args[@]}"
+
+      - name: Close stale DSH sync issues
+        if: steps.check.outputs.up_to_date == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          numbers="$(gh issue list --state open --label dsh-upgrade --json number --jq ".[].number")"
+          for number in $numbers; do
+            gh issue comment "$number" --body "The pinned DSH version is now current; this sync issue is no longer needed."
+            gh issue close "$number"
+          done

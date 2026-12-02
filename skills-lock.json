@@ -11,17 +11,17 @@
     "decision-audit": {
       "source": "./skills/authored",
       "sourceType": "local",
-      "computedHash": "ada5f3cea5a02eb3d4b2a309e7827cd02e7bc4575767d85e1b384137b7f99695"
+      "computedHash": "f7fc54235d3cdfae7526d8e9efba9d09b89c25a5bdf0ef5346453e4b97d9072c"
     },
     "decision-write": {
       "source": "./skills/authored",
       "sourceType": "local",
-      "computedHash": "2064b5dc61fbc0a7c9ffc80bcde3552d601137adca751f47b0b1c2eef397b6dd"
+      "computedHash": "b9bb4f5e52e2241116ef23047f23e114db32c14960d56e89a22fb98cc767180c"
     },
     "docs-drift": {
       "source": "./skills/authored",
       "sourceType": "local",
-      "computedHash": "86208533b3c8c281642788330bd5e4c456e8432ed531088bbc14a56bdafb0c31"
+      "computedHash": "27d319fbe226a535561b0bf74d892da1144422862a8a9b4e60f3bd09713d6ac9"
     },
     "retro": {
       "source": "mattpocock/skills",
@@ -34,7 +34,7 @@
     "setup-project-docs": {
       "source": "./skills/authored",
       "sourceType": "local",
-      "computedHash": "40d64b5bf9e26f3f02ef74117d14de80aa6e2cec3a2061c186e1e709396500dc"
+      "computedHash": "583d7d1660661e6427febdc23562fc56bd5bf3f380f75c152e5064eb91e09370"
     },
     "writing-for-agents": {
       "source": "mattpocock/skills",

@@ -236,6 +236,20 @@ const runtimeEntry = join(
   import.meta.url.endsWith(".ts") ? "statechart.ts" : "statechart.mjs",
 );
 
+const shippedEntry = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "..",
+  "..",
+  "dist",
+  "pstack",
+  "skills",
+  "statechart",
+  "scripts",
+  "statechart.mjs",
+);
+
 posixOnly("the runtime entry runs the Lean mode and writes the proof charts", () => {
   const root = mkdtempSync(join(tmpdir(), "statechart-lean-runtime-"));
   try {
@@ -302,7 +316,7 @@ test("the Lean extractor the build carries into the shipped tree exists", () => 
   assert.equal(existsSync(extractor), true, extractor);
 });
 
-posixOnly("the Lean mode extracts facts with the real v4.34.1 toolchain", { skip: !liveToolchain }, () => {
+test("the shipped entry extracts facts with the real v4.34.1 toolchain", { skip: !liveToolchain }, () => {
   const root = mkdtempSync(join(tmpdir(), "statechart-lean-live-"));
   try {
     const caseDir = join(root, "case");
@@ -314,11 +328,11 @@ posixOnly("the Lean mode extracts facts with the real v4.34.1 toolchain", { skip
     const out = join(root, "out");
     const result = spawnSync(
       process.execPath,
-      [runtimeEntry, join(caseDir, "Live.lean"), "main", "--out", out],
+      [shippedEntry, join(caseDir, "Live.lean"), "main", "--out", out],
       { encoding: "utf8", timeout: 600_000 },
     );
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(readdirSync(out).sort(), ["facts.json", "lemmas.mmd", "report.md"]);
+    assert.deepEqual(readdirSync(out).sort(), ["facts.json", "lemmas.mmd", "proof.mmd", "report.md"]);
     assert.match(readFileSync(join(out, "report.md"), "utf8"), /main/);
   } finally {
     rmSync(root, { recursive: true, force: true });

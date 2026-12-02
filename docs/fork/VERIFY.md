@@ -23,7 +23,7 @@ pnpm run vps:check
 pnpm run smoke:install
 ```
 
-- `vps:check` 是 2C2G 小机器上的权威门禁：fmt、typecheck、build、test、生成树检查、审计锁、兼容表、注释门禁、DSH pin 一致性、DSH API surface。**不要在 VPS 上跑 `vp check`**：oxlint 在该配置下会崩，完整的 lint 由 GitHub Actions 跑。
+- `vps:check` 是 2C2G 小机器上的权威门禁：fmt、typecheck、build、test、runtime 编译测试、生成树检查、审计锁、兼容表、技能锁哈希、注释门禁、DSH pin 一致性、DSH API surface。**不要在 VPS 上跑 `vp check`**：oxlint 在该配置下会崩，完整的 lint 由 GitHub Actions 跑。
 - `smoke:install` 在临时 `DSH_HOME` 里安装打包产物并 `--dump-config`，证明用户装得到、装得上。
 - 上游 release 的同步还要额外证明：`docs/fork/upstream-base.json` 已更新，`node scripts/check-dsh-pins.mjs` 通过。
 

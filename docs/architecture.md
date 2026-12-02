@@ -33,7 +33,7 @@
 | Fork 增量：运行时翻译 | `src/native-text.ts`、`src/skill.ts`、`src/poteto-mode.ts` | 在读取技能正文与资源时把 Cursor 词汇（`Task`、`subagent_type`、`~/.cursor/...`、模型 slug）换成 DSH 名称；生成树保留上游原文，便于 `port/generate.mjs --check` 证明改动了什么。 |
 | Fork 增量：远程派发 | `src/remote.ts`、`docs/remote-worker.md`、bundle 行 `pstack-remote` | 把一次并行 owner 的任务派发到用户自己登记的机器（PATH 里有 `dsh` 的 SSH 主机，或流式输出 NDJSON 的 HTTP worker），记录事件流并支持 `status`/`logs`/`cancel`。插件不提供机器、云 SDK 或面板；审批走 `tools/pre-execute`，`mode: ask` 是默认值。 |
 | Fork 增量：图表渲染 | `src/chart.ts`、bundle 行 `pstack-chart` | `pstack_chart` 解析 `stateDiagram-v2` 与 `flowchart TD/LR` Mermaid 子集，含 `[]`/`()`/`{{}}`/`(())`/`([])` 节点、`-->`/`==>`/`-.->` 边与 Lean 图表的 `classDef`/`class`，用自带的分层布局输出独立 SVG，支持底部字幕条（`subtitle`）及分组色板与 `breaks`/`mayBreak`/`bugPath`/`repeats` 四类叠加配色；不引入 Mermaid、浏览器或原生依赖，无法解析的行按行号报错。 |
-| 构建与打包 | `vite.config.ts`、`scripts/replace-runtime-scripts.mjs`、`scripts/copy-runtime-test-data.mjs`、`package.json` | 分别构建 Host、浏览器 Client 与 `runtime/` 三个 pack；导出 Host 模块，复制生成树和技能资源，并把编译后的脚本替换进生成树，随后把 `RUNTIME_DROPPED_FILES` 里的源文件（如 Lean 的 `Extract.lean`）补回随包目录；`test:runtime` 先把 JSON 夹具放到编译后的测试旁再跑它们。 |
+| 构建与打包 | `vite.config.ts`、`scripts/replace-runtime-scripts.mjs`、`scripts/copy-runtime-test-data.mjs`、`package.json` | 分别构建 Host、浏览器 Client 与 `runtime/` 三个 pack；导出 Host 模块，复制生成树和技能资源，并把编译后的脚本替换进生成树，随后把 `RUNTIME_DROPPED_FILES` 里的源文件（如 Lean 的 `Extract.lean`）补回随包目录；`test:runtime` 先把 JSON 夹具放到编译后的测试旁再跑它们，`vps:check` 与 `ci` 都已接入这条运行时测试。 |
 | 自动化验证 | `tests/`、`playground/start.mjs`、`playground/cases-run.mjs`、`playground/run-cases.mjs`、`playground/browser.mjs` | 运行单元和 DOM 交互测试；在真实 DSH playground 中验证插件和模型驱动用例，并用浏览器脚本做不涉及模型选择的交互。 |
 
 ## 依赖方向

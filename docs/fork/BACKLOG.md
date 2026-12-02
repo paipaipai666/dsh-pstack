@@ -98,7 +98,8 @@
 |---|---|---|---|
 | BL-01 | `run_in_background: true` 保持原样，不翻译 | 逐字替换在 `arena`、`poteto-mode`、`swarm` 三处都会破坏句子语法；现有做法是在 `<dsh_adapter>` 与 `dsh.md` 表里说明“省略该字段” | 等 DSH 子代理接口支持后台子代理时再映射 |
 | BL-02 | 两个锁文件的分工需要写进文档 | `skills/skills-lock.json` 记录随包发布的 vendored 技能（`skills/.agents/skills/`）的来源与 hash；根 `skills-lock.json` 记录仓库自用技能（`.agents/skills/`，含 `agent-browser`、authored 与 mattpocock 对）；两者由 `tests/skill-sources.test.ts` 双向校验 | 下一次改 vendored 技能时同步，避免再出现单边缺条目 |
-| BL-03 | `computedHash` 的算法没有记录 | 实测既不是 `sha256(原始字节)` 也不是 `sha256(LF 归一)`，只能由 `skills` CLI 生成，手写即伪造 | 重生成锁文件时一并把算法写进本文件 |
 | BL-04 | `typescript-best-practices` 的 `paths` 字段在 DSH 失效 | `dsh-skill-filesystem` 的 frontmatter 只认 `name`、`description` 等字段，`paths` 被忽略；DSH 没有按文件路径自动挂载技能的机制 | 等 DSH 技能清单支持路径条件 |
 | BL-05 | `pstack-skill-index` 索引旁路实测无效 | 每轮多花 2.1–2.3k 固定上下文，非对照任务首次命中只有 3/10（全量可见 5/7、精选 10 个 6/10）；只在提示词字面命中英文触发词时生效 | 已按实验结论搁置，见 `docs/fork/SKILL-DISCOVERY.md`；若改用语义路由再评估 |
 | BL-06 | `feature` 与 `multi-phase-plan` 的边界没定 | 实测两者对大改动都成立：一个客户端+宿主配置页重写被路由到 `multi-phase-plan`，模型照做，于是"读对了路由、读错了 playbook" | 定 playbook 分类或加一条"由 `feature` 转 `multi-phase-plan`"的交接规则时一并处理 |
+
+`BL-03` 于 2026-12-02 关闭。`scripts/skills-lock.mjs` 复刻 `skills@1.7.4` 的 `computeSkillFolderHash`：排除 `.git` 与 `node_modules`，按相对路径 `localeCompare` 排序后，对每个文件依次更新 `sha256(relativePath)` 与文件字节；`vps:check`/`ci` 跑 `--check`，`prepare` 失败时由 `scripts/sync-skills.mjs` 还原锁文件。升级 `skills`（`pnpm-workspace.yaml` 的 `agentic` catalog）时先核对该函数的实现；若算法变化，`--check` 会立即报错，不要直接改写哈希。

@@ -11,9 +11,17 @@
 - `port/patches/skills.md` 的三个 `Find` 改为上游新原文的整段：`Run` 段、`Render charts with Pele` 段，以及 Lean 工具链一条（旧锚点是「已替换的文本 + 后补的 Lake 一条」，上游把该条改成分号后逐字节失配）。替换文案不变，`/statechart` 仍经 `pstack_script` 调用、仍由 `pstack_chart` 出图。
 - README 徽章与兼容表、`FORK.md`、`docs/fork/STATUS.md`、`docs/fork/COMPATIBILITY.md`、`docs/fork/AUDIT.md` 记录 0.15.50 与包版本 0.5.9。
 
+### Fixed
+
+- 随包 Lean 模式在编译入口把 `Extract.lean` 解析到 `scripts/Extract.lean`，而构建把它放在 `scripts/lean/Extract.lean`，装包后取数仍会找不到文件。`lean/run.ts` 改为从 `import.meta.dirname` 找同名脚本；真实工具链用例改跑随包入口，新增 `hosted-extract.test.ts` 用假 `lean` 记录 argv/cwd/env，断言 `setup.json`、复制后的源文件、工具链 pin 与 extractor 路径；同一文件还会在 Windows 上导入随包 `lean/run.mjs`，断言解析出的路径存在。真实 `v4.34.1` 工具链已从项目 `.tmp/lean` 的 Windows 构建执行随包入口，真实取数写出 `facts.json`、`lemmas.mmd`、`proof.mmd`、`report.md`；首次运行时修正了 live 用例漏掉 `proof.mmd` 的断言。
+- `vps:check` 与 `ci` 现在在 `vp test` 之后跑 `vp run test:runtime`，编译后的 `statechart.test.ts` 与 `hosted-extract.test.ts` 因此进入权威门禁；GitHub Actions 的两个 job 已有同一步骤。
+- `skills-lock.json` 的 `computedHash` 改为可复算：`scripts/skills-lock.mjs` 按 `skills@1.7.4` 的规则（相对路径排序后 `sha256(relativePath + content)`）校验两份锁，`vps:check`/`ci` 跑 `--check`；四个本地技能的过期哈希已按当前文件重算。`prepare` 改由 `scripts/sync-skills.mjs` 执行，失败时还原锁文件，且 `tests/skill-sources.test.ts` 用一个先写坏锁再退出的假命令固定这条还原路径。
+- `typecheck` 任务关闭 vite-plus 任务缓存，避免新增目录后复用旧结果；1.5.0 在本机已能识别新目录，这道开关是对缓存策略的兜底。
+
 ### Notes
 
 - `port/overrides/skills/statechart/references/render.md` 整份覆盖上游同名文件，上游重写的开头段落不会进入生成树，本轮无需改动。该覆盖文件同时不保留上游的 `## Colors` 一节：`--pele-*` CSS 变量、明暗两套规则与每个信任类一条状态的样式都不在生成树里，`pstack_chart` 只读 `.mmd` 的 `classDef`/`class` 并用固定浅色调色板。
+- Lean 的真实 `v4.34.1` 工具链已在本机项目目录的 `.tmp/lean` 下执行，Windows 与 Linux 构建都跑通了随包入口的完整 `lean --run Extract.lean` 取数（Linux 全量运行时测试 79/79）；CI 不下载 Lean，因此该用例在 CI 里跳过，假 `lean` 契约在 Linux job 覆盖 hosted 取数的参数与文件布局。
 
 ## 0.5.8
 

@@ -35,3 +35,14 @@ for (const args of commands) {
     process.exit(result.status ?? 1);
   }
 }
+
+const canonical = spawnSync(
+  process.execPath,
+  [join(ROOT, "scripts", "skills-lock.mjs"), "--write"],
+  { cwd: ROOT, stdio: "inherit" },
+);
+if (canonical.status !== 0) {
+  writeFileSync(LOCK, snapshot);
+  console.error(`sync-skills: restored ${LOCK} after a failed lock write`);
+  process.exit(canonical.status ?? 1);
+}

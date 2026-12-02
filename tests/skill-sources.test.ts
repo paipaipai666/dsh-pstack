@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -12,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
-import { lockMismatches } from "../scripts/skills-lock.mjs";
+import { lockMismatches, skillFolderHash } from "../scripts/skills-lock.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 /** Skills this repository uses itself, synced by the root `prepare` script. */
@@ -112,6 +113,21 @@ describe("declared skill sources", () => {
 
   it("recomputes every computedHash from the synced skill folders", () => {
     expect(lockMismatches()).toEqual([]);
+  });
+
+  it("hashes CRLF text the same as LF text", () => {
+    const dir = mkdtempSync(join(tmpdir(), "skill-hash-"));
+    try {
+      const lf = join(dir, "lf");
+      const crlf = join(dir, "crlf");
+      mkdirSync(lf);
+      mkdirSync(crlf);
+      writeFileSync(join(lf, "SKILL.md"), "# Skill\n\nBody\n");
+      writeFileSync(join(crlf, "SKILL.md"), "# Skill\r\n\r\nBody\r\n");
+      expect(skillFolderHash(crlf)).toBe(skillFolderHash(lf));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("restores the workspace lock when the sync command fails", () => {

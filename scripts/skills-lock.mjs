@@ -14,6 +14,28 @@ const LOCKS = [
   },
 ];
 
+const TEXT_EXTENSIONS = [
+  ".md",
+  ".txt",
+  ".json",
+  ".mjs",
+  ".cjs",
+  ".js",
+  ".ts",
+  ".sh",
+  ".bash",
+  ".yml",
+  ".yaml",
+  ".toml",
+];
+
+function canonical(path, content) {
+  const text =
+    TEXT_EXTENSIONS.some((extension) => path.toLowerCase().endsWith(extension)) ||
+    content.subarray(0, 2).toString("utf8") === "#!";
+  return text ? Buffer.from(content.toString("utf8").replace(/\r\n/g, "\n")) : content;
+}
+
 function collect(base, current, files) {
   for (const entry of readdirSync(current, { withFileTypes: true })) {
     const full = join(current, entry.name);
@@ -36,7 +58,7 @@ export function skillFolderHash(skillDir) {
   const hash = createHash("sha256");
   for (const file of files) {
     hash.update(file.path);
-    hash.update(file.content);
+    hash.update(canonical(file.path, file.content));
   }
   return hash.digest("hex");
 }

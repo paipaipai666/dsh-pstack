@@ -61,5 +61,8 @@ vp run ui:auto-preset -- '<token URL>'
 | `pnpm exec node scripts/check-dsh-upstream.mjs --json --no-fail` | 0 | `current: 0.3.0-rc.1`，`up_to_date: true` |
 | `node scripts/check-upstream.mjs --no-fail` | 0 | `current: 0.15.51`，`latest: 0.15.51`，`up_to_date: true` |
 | `DSH_CLI=<dsh 0.3.0-rc.1> node scripts/smoke-install.mjs artifacts/paipaipai666-dsh-pstack-0.6.0.tgz` | 0 | `smoke-install OK`，隔离 `DSH_HOME` 的 `--dump-config` 列出 bundle 与五个 preset 行 |
+| `node scripts/release-sync-issue.mjs --dry-run` | 0 | `disabled: true`，列出已有的 `#19`；加 `--dry-run` 之外的实跑关闭 `#19` 并打印 `release sync: disabled` |
+| Release `49069790934`（push `457e712`） | 0 | `Resolve npm dist-tag` 为 `latest`；`✅ Published package @paipaipai666/dsh-pstack@0.6.0`；生成 GitHub release `v0.6.0` |
+| `npm view @paipaipai666/dsh-pstack version dist-tags --json` | 0 | `latest: 0.6.0`；`@…@0.6.0` 的 tarball 可解析 |
 
 未在本机验证：Electron / Desktop 界面与真实模型会话（见上表）。合并前按仓库要求在 Windows 上补跑 `test:desktop` 与 `ui:auto-preset`。

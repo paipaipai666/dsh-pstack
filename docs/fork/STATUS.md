@@ -119,9 +119,9 @@ These `QF` ids are the fork's quality-fix completion record. They are independen
 
 ## Publishing
 
-- `0.5.9` is the current npm `latest`. The local package is now `0.6.0`; `release.yml` publishes a
-  stable version to `latest` through OIDC trusted publishing, so a push that changes the version is
-  the publish trigger. The staged flow below remains the manual fallback.
+- `0.6.0` is the current npm `latest` and GitHub release. `release.yml` publishes a stable version
+  to `latest` through OIDC trusted publishing, so a push that changes the version is the publish
+  trigger. The staged flow below remains the manual fallback.
 - `0.5.0-beta.2` exists only because the `0.5.0-beta.1` tarball left out `docs/remote-worker.md`;
   `package.json#files` now lists that document.
   The later betas followed the same staged flow: beta.3 added the doctor workspace check and

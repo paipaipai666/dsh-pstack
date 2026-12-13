@@ -7,10 +7,44 @@
 | Installed app | `D:\DeepSeek Harness\DeepSeek Harness.exe` |
 | App / Electron | Electron `44.7.0` |
 | DSH CLI | `D:\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd` |
-| DSH version | `0.2.2-rc.5` |
-| Bundled runtime Node | `v24.21.0` |
+| DSH version | `0.3.0-rc.1` |
+| Bundled runtime Node | `v24.22.3` |
 | Fork source | `l246804/dsh-pstack` `v0.3.0-beta.1` |
-| Upstream pstack | `0.15.50` |
+| Upstream pstack | `0.15.51` |
+
+## Verified on 2026-12-13
+
+- `@deepseek-ai/dsh` `0.3.0-rc.1` is the newest rc (`next`); `latest` is still `0.2.2-rc.5`.
+  The catalog, CI install, audit baseline, and `engines.dsh` all name `0.3.0-rc.1`.
+- The only host contract this plugin uses that moved is the tool registry: `ToolRegistry`
+  and `ToolsService` replaced `schemas(scope?)` with `getAll(scope?)`, returning
+  `ToolDefinition[]`. `src/host-contract.ts` and `src/doctor.ts` were migrated; every other
+  symbol this plugin imports is still exported (`node scripts/dsh-api-surface.mjs --check`).
+- The host's `engines.node` is `^24.22.3 || >=26.13.1`. `devEngines.runtime`, `engines.node`,
+  CI, release, and both sync workflows pin Node `24.22.3`.
+- The runtime uplift carries `@deepseek-ai/cordis` 4.2.0, `cordis-plugin-loader` 1.2.0, and
+  `schemastery` 3.20.0.
+- `presets/standard.patch.yml` drops `tool-fs`'s `applyPatch`, renames `tool-office` to
+  `tool-document`, and adds `tool-cordis`. `presets/cordis.patch.yml` moves `order` 4 → 5 and
+  adds `tool-skill.excludedSkills: [official-plugins, personalized-pages]`. The fork presets
+  mirror all of it; `node scripts/preset-drift.mjs --fetch` matches both against the
+  `dsh-0.3.0-rc.1` fixture.
+- `engines.dsh` moves to `>=0.3.0-rc.1` and the compatibility key moves to
+  `dsh-0.3.0-rc.1+port-v1`. The audit baseline is
+  `dsh-0.3.0-rc.1@pstack-aa9d1dfe...` with a `breaking` transition.
+
+## Upstream 0.15.51 (2026-12-04)
+
+- One commit, `feat(pstack): add /no-prose skill, eval playbook controls, and /reframe recipe
+  (#1422)`. It adds `skills/no-prose/SKILL.md`, rewrites the eval playbook's blinding and
+  grading steps, and adds `/no-prose` entries to the README, poteto-help, recipes, and guide 09.
+  No script or flag changed.
+- `port/patches/skills.md`'s eval `Find` now quotes the rewritten step 6 byte for byte, and the
+  replacement carries the DSH session-search fallback. `port/generate.mjs --check` is quiet.
+- `port/audit.lock.json` moves to `dsh-0.3.0-rc.1@pstack-aa9d1dfe...`. Five capabilities changed
+  source: `CAP-004` (`Skill`), `CAP-023` (`claude-slug`), `CAP-030` (`.cursor/skills`),
+  `CAP-031` (`.cursor/rules`), and `CAP-034` (`agent-transcripts`). Their decisions are unchanged;
+  the other 67 scan rows are byte-identical.
 
 ## Verified on 2026-11-22
 
@@ -130,12 +164,11 @@ The artifact `dsh-pstack-0.3.0-beta.1.tgz` installed into a throwaway `DSH_HOME`
 
 ## Version constraints
 
-- The fork declares `engines.node >=24.21.0` so it matches the installed Desktop runtime.
-- The installed app bundles Node `v24.21.0`; the upstream package's `>=24.21.1` declaration
-  was one patch above what the app actually ships.
-- CI uses Node `24.22.1`; the fork still tests a newer runtime, so the lower bound is not
-  the only runtime exercised.
-- `pstack_script` must still be smoke-tested on Node `24.21.0` before release.
+- The fork declares `engines.node >=24.22.3` and `devEngines.runtime` downloads `24.22.3`,
+  matching DSH 0.3.0-rc.1's own `^24.22.3 || >=26.13.1` requirement.
+- CI uses Node `24.22.3` on every job, including the Windows suite.
+- `pstack_script` is smoke-tested on the same `24.22.3` runtime through `test:runtime` and the
+  isolated install job.
 
 ## Repro
 

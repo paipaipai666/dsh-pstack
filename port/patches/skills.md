@@ -453,18 +453,32 @@ In DeepSeek Harness there is no Cursor routine object: `update_state` routine ca
 Build a page the user clicks. A server on this computer POSTs JSON to a webhook endpoint. The bot wakes with that JSON. Keep the sender key on the server. Do not put the sender key in the browser, in chat, or in this skill.
 ```
 
-## `skills/poteto-mode/playbooks/eval.md`
+## `skills/no-prose/SKILL.md`
 
 **Find**
 
 ```text
-6. **Verify the chain from transcripts, not self-report.** Read each candidate's local transcript under the active workspace's `agent-transcripts/` directory (the system prompt names this path). Do not glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects. Look at which files each candidate actually opened. Grade chain-following from the files it really read plus the shape of the code, never from the candidate's own claims.
+List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture or spec docs.
 ```
 
 **Replace**
 
 ```text
-6. **Verify the chain from evidence, not self-report.** In DeepSeek Harness, `agent-transcripts/` is not a real path; never read a Cursor transcript directory. When the optional `@deepseek-ai/dsh-experimental-session-search` bundle is installed, use `session_event_search` / `session_event_read` for each candidate's Session. Without it, grade from the files each candidate actually opened and the artifacts it left. Look at which files each candidate actually opened. Grade chain-following from the files it really read plus the shape of the code, never from the candidate's own claims.
+List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAUDE.md`, `.agents/skills/**`, `.dsh/skills/**`, and architecture or spec docs.
+```
+
+## `skills/poteto-mode/playbooks/eval.md`
+
+**Find**
+
+```text
+6. **Verify manipulation adherence and zero contamination from transcripts, not self-report.** Read each candidate's local transcript under the active workspace's `agent-transcripts/` directory (the system prompt names this path). Do not glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects. Confirm treatment opened the variant and control never read sibling variants, git history, or other runs. Grade chain-following from the files really read plus output shape, never self-report. When dropouts or non-adherence occur, report intention-to-treat totals over all assigned runs before any per-protocol slice.
+```
+
+**Replace**
+
+```text
+6. **Verify manipulation adherence and zero contamination from evidence, not self-report.** In DeepSeek Harness, `agent-transcripts/` is not a real path; never read a Cursor transcript directory. When the optional `@deepseek-ai/dsh-experimental-session-search` bundle is installed, use `session_event_search` / `session_event_read` for each candidate's Session. Without it, grade from the files each candidate actually opened and the artifacts it left. Confirm treatment opened the variant and control never read sibling variants, git history, or other runs. When dropouts or non-adherence occur, report intention-to-treat totals over all assigned runs before any per-protocol slice.
 ```
 
 ## `skills/poteto-mode/playbooks/session-pickup.md`

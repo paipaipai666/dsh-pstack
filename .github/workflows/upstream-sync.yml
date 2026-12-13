@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 24.22.1
+          node-version: 24.22.3
 
       - name: Ensure sync labels
         env:
@@ -52,13 +52,6 @@ jobs:
           LATEST_COMMIT: ${{ steps.pstack.outputs.latest_commit }}
           CURRENT: ${{ steps.pstack.outputs.current }}
         run: |
-          existing="$(gh issue list --state open --search 'Upstream pstack in:title' --json number --jq '.[0].number // empty')"
-          if [ -n "$existing" ]; then
-            echo "An open upstream pstack issue already exists."
-            gh issue edit "$existing" --add-label pstack-update
-            echo "created=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           body="$(cat <<EOF
           Upstream cursor/plugins pstack has a newer version.
 
@@ -85,6 +78,37 @@ jobs:
           <!-- dsh-task {"current":"${CURRENT}","latest":"${LATEST}","commit":"${LATEST_COMMIT}"} -->
           EOF
           )"
+          existing="$(gh issue list --state open --search 'Upstream pstack in:title' --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            info="$(gh issue view "$existing" --json title,labels --jq '[.title, ([.labels[].name] | join(","))] | @tsv')"
+            title="${info%%$'\t'*}"
+            labels="${info#*$'\t'}"
+            case ",$labels," in
+              *,auto-sync-running,*)
+                echo "pstack sync #$existing is running; leaving it alone."
+                echo "created=false" >> "$GITHUB_OUTPUT"
+                exit 0
+                ;;
+            esac
+            retry=false
+            case ",$labels," in
+              *,auto-sync-failed,*|*,auto-sync-done,*) retry=true ;;
+            esac
+            if [ "$title" = "Upstream pstack: ${LATEST}" ] && [ "$retry" = false ]; then
+              echo "An open upstream pstack issue is already current."
+              echo "created=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            gh issue edit "$existing" --title "Upstream pstack: ${LATEST}" --body "$body" --add-label pstack-update
+            for label in auto-sync-done auto-sync-failed needs-human; do
+              if [[ ",$labels," == *",$label,"* ]]; then
+                gh issue edit "$existing" --remove-label "$label"
+              fi
+            done
+            echo "Refreshed #$existing for ${LATEST}."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           url="$(gh issue create \
             --title "Upstream pstack: ${LATEST}" \
             --assignee "$REPO_OWNER" \

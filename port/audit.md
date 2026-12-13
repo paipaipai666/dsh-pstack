@@ -4,14 +4,28 @@
 
 ## 本轮基线
 
-- DSH：`@deepseek-ai/dsh` 0.2.2-rc.5。
+- DSH：`@deepseek-ai/dsh` 0.3.0-rc.1。
 - 能力基线：DSH Web profile 的标准模式。headless 只用于 playground 自动化，不参与能力判定。
-- pstack：`upstream/cursor-plugins` 提交 `eb55343ae3a4756eb49fee9367d1e870992414b4`，插件版本 0.15.50。上游只把 `statechart` 技能正文与 `references/render.md` 的措辞收紧为更短的句子，没有新增或删除能力，也没有改脚本。上一个审核基线为 `dsh-0.2.2-rc.5@pstack-4d5593ed7f5d978ab643800443aad3d8c131d289`，本轮为普通更新（`normal`），沿用兼容键 `dsh-0.2.2-rc.2+port-v1`。
-- 审核日期：2026-11-30。
+- pstack：`upstream/cursor-plugins` 提交 `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，插件版本 0.15.51。上游新增 `/no-prose` 技能，重写 eval playbook，并在 poteto-help、README 与指南里补入口；没有新增工具或平台能力。上一个审核基线为 `dsh-0.2.2-rc.5@pstack-eb55343ae3a4756eb49fee9367d1e870992414b4`，本轮为破坏性更新（`breaking`），兼容键从 `dsh-0.2.2-rc.2+port-v1` 换到 `dsh-0.3.0-rc.1+port-v1`。
+- 审核日期：2026-12-13。
 - 工具清单取自运行时 `Tool.listTools`。官方插件状态取自当前 Web profile 的 `dsh.profile.bundles`。
 - `list_subagent_models` 由 `@deepseek-ai/dsh-tool-subagent` 的 `modelDiscovery` 注册。`modelDiscovery` 为 false 时工具根本不注册，不是隐藏或空列表。默认 false，Web 与 Desktop 标准预设设为 true，headless、SDK、ACP 不包含。
 - `subagent` 的 `agent_preset` 由 `allowedAgentPresets` 开启。预设是 Cordis 插件组合，子代理启动时按所选预设挂载，系统提示与工具随组合加载。
-- 扫描器：`vpx port/scan.mjs` 输出 `.audit/scan/capability-scan.tsv`，覆盖 116 个 Markdown 文件与 73 个脚本或配置文件。`vpx port/scan.mjs --check port/audit.md` 校验本文件引用的行号。
+- 扫描器：`vpx port/scan.mjs` 输出 `.audit/scan/capability-scan.tsv`，覆盖 117 个 Markdown 文件与 71 个脚本或配置文件。`vpx port/scan.mjs --check port/audit.md` 校验本文件引用的行号。
+
+## 本轮运行时复核（DSH 0.2.2-rc.5 → 0.3.0-rc.1）
+
+本轮换到 npm `next` 指向的 rc：`@deepseek-ai/dsh@0.3.0-rc.1`。它不是补丁更新，宿主契约与根预设都变了，因此兼容键换到 `dsh-0.3.0-rc.1+port-v1`，`engines.dsh` 改为 `>=0.3.0-rc.1`，`engines.node` 与 CI/devEngines 改为 `>=24.22.3`（该版本的 `engines.node` 是 `^24.22.3 || >=26.13.1`）。
+
+| 变化 | 观察 | 处置影响 |
+|:--|:--|:--|
+| 工具注册表接口 | `@deepseek-ai/dsh-tools` 的 `ToolRegistry`/`ToolsService` 用 `getAll(scope?)` 取代 `schemas(scope?)`，返回 `ToolDefinition[]`；`register`、`get`、`include` 不变 | `src/host-contract.ts` 的 `ToolsHost` 改用 `getAll`，`src/doctor.ts` 的工具名探测改读 `getAll(exec.agent).map((tool) => tool.name)`；`vp run typecheck` 通过，其余 21 个被导入包的符号仍存在（`node scripts/dsh-api-surface.mjs --check`） |
+| 运行时依赖 | `@deepseek-ai/cordis` 4.2.0、`cordis-plugin-loader` 1.2.0、`schemastery` 3.20.0 | catalog 同步到这三版；`@deepseek-ai/*` 仍由宿主提供，不打包 |
+| 标准模式根预设 | `tool-fs` 不再带 `config.applyPatch`；`tool-office` 改为 `tool-document`；新增 `tool-cordis`；`preset-standard` 其余行不变 | `cordis.patch.yml` 的 poteto-mode 与 pstack-auto 预设删除 `applyPatch`、改名为 `tool-document`、补 `tool-cordis`；`tests/preset-parity.test.ts` 基线换到 `tests/fixtures/dsh-0.3.0-rc.1` |
+| Cordis 预设 | `preset-cordis` 的 `order` 从 4 到 5；`tool-skill` 新增 `config.excludedSkills: [official-plugins, personalized-pages]`；`tool-fs` 同样去掉 `applyPatch` | creator 预设同步 `excludedSkills` 并删除 `applyPatch`；`node scripts/preset-drift.mjs --fetch` 对 0.3.0-rc.1 报两个预设都匹配 |
+| 插件工具面 | `@deepseek-ai/dsh-web-app` 的 0.3.0-rc.1 随包提供 `dsh-tool-document` 与 `dsh-tool-cordis` | `pstack_doctor` 的可选插件表与 `port/dsh.md` 的 Office 行按 `tool-document` 名称核对；没有新增插件内补偿 |
+
+`dsh-api-surface.json` 已按 0.3.0-rc.1 重写：我们导入的符号全部仍被导出，新增导出不构成破坏。67 项能力的 DSH 侧判定沿用；标准模式的工具面除上述注册表方法外没有删除。
 
 ## 本轮运行时复核（DSH 0.2.2-rc.2 → 0.2.2-rc.5）
 
@@ -32,7 +46,7 @@
 
 ## 处置状态
 
-本轮已确认处置 67 项，沿用 0.15.43 基线以来的处置结论。0.15.43 的普通更新删除了 `check-plan`，其能力此前已标为已移除并从活动 lock 删除，历史只留在 Git 提交里；0.15.44 至 0.15.50 没有删除能力。0.15.49 的 Lean 4 证明编译落在 `Skill`（CAP-004）、`statechart`（CAP-063）、`mise`（CAP-055）、`tlc`（CAP-056）与 `Pele`（CAP-065）的既有处置内；0.15.50 只改这 4 项的措辞与行号，没有新增能力项。上述 5 项（0.15.50 中为 4 项）按新基线重取证据后处置不变，`直接映射` 36、`官方插件` 3、`插件实现` 21、`舍弃` 8 的分布也不变。
+本轮已确认处置 67 项，沿用 0.15.43 基线以来的处置结论。0.15.43 的普通更新删除了 `check-plan`，其能力此前已标为已移除并从活动 lock 删除，历史只留在 Git 提交里；0.15.44 至 0.15.51 没有删除能力。0.15.49 的 Lean 4 证明编译落在 `Skill`（CAP-004）、`statechart`（CAP-063）、`mise`（CAP-055）、`tlc`（CAP-056）与 `Pele`（CAP-065）的既有处置内；0.15.50 只改这 4 项的措辞与行号。0.15.51 新增 `/no-prose` 并重写 eval playbook，只改 CAP-004、CAP-023、CAP-030、CAP-031、CAP-034 的源 digest；DSH 0.3.0-rc.1 的 `schemas`→`getAll` 是插件适配变化，不改变任何能力处置。上述各项按新基线重取证据后处置不变，`直接映射` 36、`官方插件` 3、`插件实现` 21、`舍弃` 8 的分布也不变。
 
 - `直接映射`：DSH 标准模式已经提供。
 - `官方插件`：启用 DSH 随附的官方插件即可。
@@ -182,6 +196,19 @@
 2. DSH 随附但默认未启用的官方插件。
 3. 本插件需要开发的能力。
 4. 三项都不能满足时记录为舍弃或不支持。
+
+## 本轮变化（0.15.50 → 0.15.51）
+
+普通内容更新，兼容键不变（兼容键的移动来自同一轮的 DSH 0.3.0-rc.1 基线）。上游提交 `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`（pstack 0.15.51）只有一个提交 `feat(pstack): add /no-prose skill, eval playbook controls, and /reframe recipe (#1422)`。
+
+| 变化 | 观察 | 处置影响 |
+|:--|:--|:--|
+| 新增 `/no-prose` 技能 | `skills/no-prose/SKILL.md` 46 行：清点 agent 面向的 Markdown，把可机械执行的断言落成代码、类型、lint 或测试，删除死散文，必要时按 eval playbook 做三臂盲测 | 落在既有 `Skill`（CAP-004）处置内；`port/generate.mjs` 自动补 DSH 适配行，随包提供，不新增能力项 |
+| eval playbook 重写 | `skills/poteto-mode/playbooks/eval.md` 的盲测流程增加预注册、确定性检查、`k >= 2` 重复试验、顺序交换与 intention-to-treat | `port/patches/skills.md` 的 `Find` 改为覆盖新步骤 6 整段，替换文案同步；生成器 `--check` 通过 |
+| 入口与指南 | `README.md`、`skills/poteto-help/SKILL.md`、`skills/poteto-help/references/recipes.md`、`docs/guide/09-make-it-yours.md` 各加一行 `/no-prose` 入口 | poteto-help 的引用行号前移；`port/audit.md` 的 15 条过期引用按新行号更新 |
+| 扫描结果 | `vpx port/scan.mjs --check-lock` 只有 CAP-004（`Skill`）、CAP-023（`claude-slug`）、CAP-030（`.cursor/skills`）、CAP-031（`.cursor/rules`）、CAP-034（`agent-transcripts`）的 `sourceDigest` 变化，其余 67 项源未变 | 5 项按新基线重取证据后处置与推荐不变；没有新增、删除或改名能力 |
+
+`baseline.id` 更新为 `dsh-0.3.0-rc.1@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，`baseline.previous` 指向 `dsh-0.2.2-rc.5@pstack-eb55343ae3a4756eb49fee9367d1e870992414b4`，`transition` 为 `breaking`，兼容键 `dsh-0.3.0-rc.1+port-v1`。
 
 ## 本轮变化（0.15.49 → 0.15.50）
 
@@ -967,7 +994,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/make-bot-ui/SKILL.md:11`、`skills/make-bot-ui/SKILL.md:11`、`automations/benny/skills/reproduce-and-fix-issues/SKILL.md:39`、`docs/guide/09-make-it-yours.md:96` |
+| 📍 使用位置 | `skills/make-bot-ui/SKILL.md:11`、`skills/make-bot-ui/SKILL.md:11`、`automations/benny/skills/reproduce-and-fix-issues/SKILL.md:39`、`docs/guide/09-make-it-yours.md:106` |
 | 🖱️ Cursor 行为 | `update_state` 的 routine 创建、webhook 触发与 `SendToUser` 密钥请求。多数正文里的 routine 是普通词，真正依赖集中在 make-bot-ui 与 automations。 |
 | 🧰 标准模式 | 没有等价物。DSH 有定时任务（`schedule_create`）但不接收外部 webhook。 |
 | 🧩 官方插件 | 无。 |
@@ -1094,7 +1121,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/create-verification-skill/SKILL.md:9`、`skills/maintain-verification-skill/SKILL.md:25`、`skills/poteto-help/references/recipes.md:19`、`automations/benny/skills/reproduce-and-fix-issues/SKILL.md:99` |
+| 📍 使用位置 | `skills/create-verification-skill/SKILL.md:9`、`skills/maintain-verification-skill/SKILL.md:25`、`skills/poteto-help/references/recipes.md:20`、`automations/benny/skills/reproduce-and-fix-issues/SKILL.md:99` |
 | 🖱️ Cursor 行为 | create-verification-skill 生成 `.cursor/skills/verify-<app>/`，用户用 `/verify-<app>` 调用。 |
 | 🧰 标准模式 | 项目技能放 `.dsh/skills` 或 `.agents/skills`，`user-invocable` 技能以 `/name` 命令形式出现。 |
 | 🧩 官方插件 | 无。 |
@@ -1112,7 +1139,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `README.md:271` |
+| 📍 使用位置 | `README.md:273` |
 | 🖱️ Cursor 行为 | README 提到 plan mode。Cursor 计划模式先出方案再执行。 |
 | 🧰 标准模式 | `exit_plan_mode` 工具存在，计划模式可用。 |
 | 🧩 官方插件 | 无。 |
@@ -1148,7 +1175,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/make-bot-ui/SKILL.md:5`、`skills/poteto-help/SKILL.md:101`、`skills/poteto-mode/references/bugbot-triage.md:122`、`skills/make-bot-ui/SKILL.md:5` |
+| 📍 使用位置 | `skills/make-bot-ui/SKILL.md:5`、`skills/poteto-help/SKILL.md:102`、`skills/poteto-mode/references/bugbot-triage.md:122`、`skills/make-bot-ui/SKILL.md:5` |
 | 🖱️ Cursor 行为 | make-bot-ui 让本机服务器 POST 到 Cursor routine 的 webhook。 |
 | 🧰 标准模式 | `ctx.webhookRuntime` 是官方接缝：provider 适配器验证投递，可信插件登记进程内规则，规则返回的请求变成普通 Workspace 会话。 |
 | 🧩 官方插件 | `@deepseek-ai/dsh-webhook` 与 `@deepseek-ai/dsh-webhook-github`。`dsh plugin --profile web add` 两个包，再用 `dsh web --patch .../examples/github-review/cordis.yml` 挂载。 |
@@ -1166,7 +1193,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/make-bot-ui/SKILL.md:6`、`docs/guide/09-make-it-yours.md:96`、`skills/make-bot-ui/SKILL.md:6`、`skills/make-bot-ui/SKILL.md:57` |
+| 📍 使用位置 | `skills/make-bot-ui/SKILL.md:6`、`docs/guide/09-make-it-yours.md:106`、`skills/make-bot-ui/SKILL.md:6`、`skills/make-bot-ui/SKILL.md:57` |
 | 🖱️ Cursor 行为 | make-bot-ui 要求把本机页面绑到 `0.0.0.0`，用 Tailscale 提供 tailnet URL。 |
 | 🧰 标准模式 | `dsh web` 接受一个具体的 `--host <ipv4-or-ipv6>` 与 `--public-url`；未指定地址在加载时被拒绝。 |
 | 🧩 官方插件 | 无。 |
@@ -1209,7 +1236,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/poteto-help/SKILL.md:116`、`skills/poteto-mode/playbooks/autopilot-full.md:10`、`docs/guide/05-build-and-clean.md:59`、`README.md:263` |
+| 📍 使用位置 | `skills/poteto-help/SKILL.md:118`、`skills/poteto-mode/playbooks/autopilot-full.md:10`、`docs/guide/05-build-and-clean.md:59`、`README.md:265` |
 | 🖱️ Cursor 行为 | `cursor-team-kit` 1.2.0 在兄弟目录，带 19 个技能，许可证是 MIT。pstack 明确引用其中三个，`deslop`、`control-ui`、`control-cli`。poteto-help 说它们不在 pstack 里。 |
 | 🧰 标准模式 | DSH 标准模式没有这个插件，也没有等价的三份技能。`dsh-skill-filesystem` 支持 `bundledSkillDir` 和 `customSkillDirs`，可以加载插件随包或项目目录里的技能。 |
 | 🧩 官方插件 | 无。 |
@@ -1228,7 +1255,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/poteto-help/SKILL.md:116`、`skills/poteto-mode/playbooks/autopilot-full.md:14`、`skills/poteto-help/SKILL.md:116`、`skills/poteto-help/SKILL.md:116` |
+| 📍 使用位置 | `skills/poteto-help/SKILL.md:118`、`skills/poteto-mode/playbooks/autopilot-full.md:14`、`skills/poteto-help/SKILL.md:118`、`skills/poteto-help/SKILL.md:118` |
 | 🖱️ Cursor 行为 | `control-ui` 驱动浏览器、Electron 与 Web UI，采集截图和交互证据。 |
 | 🧰 标准模式 | DSH 标准模式没有 UI 控制技能。 |
 | 🧩 官方插件 | 无。 |
@@ -1247,7 +1274,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/poteto-help/SKILL.md:116`、`skills/poteto-mode/playbooks/autopilot-full.md:14`、`skills/poteto-help/SKILL.md:116`、`skills/poteto-help/SKILL.md:116` |
+| 📍 使用位置 | `skills/poteto-help/SKILL.md:118`、`skills/poteto-mode/playbooks/autopilot-full.md:14`、`skills/poteto-help/SKILL.md:118`、`skills/poteto-help/SKILL.md:118` |
 | 🖱️ Cursor 行为 | `control-cli` 驱动 CLI 与 TUI，使用 PTY 或 tmux 采集终端证据。 |
 | 🧰 标准模式 | `bash` 可运行命令。交互式 TUI 需要持久终端插件。 |
 | 🧩 官方插件 | 持久终端（`@deepseek-ai/dsh-experimental-terminal-bundle`）。 |
@@ -1265,7 +1292,7 @@
 
 | 维度 | 内容 |
 |:--|:--|
-| 📍 使用位置 | `skills/poteto-help/SKILL.md:116`、`skills/poteto-mode/playbooks/autopilot-full.md:10`、`docs/guide/05-build-and-clean.md:59`、`skills/poteto-help/SKILL.md:116` |
+| 📍 使用位置 | `skills/poteto-help/SKILL.md:118`、`skills/poteto-mode/playbooks/autopilot-full.md:10`、`docs/guide/05-build-and-clean.md:59`、`skills/poteto-help/SKILL.md:118` |
 | 🖱️ Cursor 行为 | 提交前运行 `cursor-team-kit` 的 `deslop`，删除叙述性注释、无依据的守卫、死兼容路径和无关改动。该技能使用 MIT 许可证。 |
 | 🧰 标准模式 | DSH 标准模式没有代码清理技能。`deslop` 是 cursor-team-kit 的 MIT 单独技能，可作为 vendored 技能加载。pstack 自带的 `unslop` 只处理 prose。 |
 | 🧩 官方插件 | 无。 |

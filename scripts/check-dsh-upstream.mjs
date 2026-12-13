@@ -120,7 +120,7 @@ async function main(argv) {
 
 if (
   process.argv[1] &&
-  process.argv[1].replaceAll("\\\\", "/").endsWith("scripts/check-dsh-upstream.mjs")
+  process.argv[1].replaceAll("\\", "/").endsWith("scripts/check-dsh-upstream.mjs")
 ) {
   await main(process.argv);
 }

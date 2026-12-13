@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { readPatch } from "./patch-name.ts";
 
 const ROOT = process.cwd();
-const BASELINE = join(ROOT, "tests", "fixtures", "dsh-0.2.2-rc.5");
+const BASELINE = join(ROOT, "tests", "fixtures", "dsh-0.3.0-rc.1");
 const PATCH = readPatch(join(ROOT, "cordis.patch.yml"));
 
 interface PluginRow {
@@ -182,10 +182,10 @@ describe("poteto-mode preset parity", () => {
     expect(row?.block.join("\n")).not.toContain("bundledSkillDir");
   });
 
-  it("hands the standard preset's Office tools to Poteto mode", () => {
+  it("hands the standard preset's document tools to Poteto mode", () => {
     const ids = presetRows(PATCH, "preset-poteto-mode").map((row) => row.id);
-    expect(ids).toContain("tool-office");
-    expect(ids.indexOf("tool-office")).toBe(ids.indexOf("present") + 1);
+    expect(ids).toContain("tool-document");
+    expect(ids.indexOf("tool-document")).toBe(ids.indexOf("present") + 1);
   });
 
   it("keeps the pstack skills and prompt section in both root presets", () => {

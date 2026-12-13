@@ -1,7 +1,7 @@
 {
   "packages": {
     "@deepseek-ai/cordis": {
-      "version": "4.1.0",
+      "version": "4.2.0",
       "imported": ["Context", "Service"],
       "exports": [
         "Context",
@@ -54,37 +54,47 @@
       ]
     },
     "@deepseek-ai/cordis-plugin-loader": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "imported": ["EntryGroup"],
       "exports": [
         "Entry",
         "EntryChange",
         "EntryGroup",
         "EntryOptions",
+        "EntryValidationError",
         "GlobalRealm",
         "Group",
+        "Issue",
         "JsExpr",
         "LoadResult",
         "Loader",
         "LocalRealm",
+        "Locate",
         "ModuleFormat",
         "ModuleJob",
         "ModuleLoader",
         "ModuleLoaderV1",
         "ModuleLoaderV2",
+        "ModuleNotFoundError",
         "ModuleRequest",
         "ModuleRequestType",
         "ModuleSource",
         "ModuleWrap",
         "ResolveResult",
+        "SourceLocation",
         "enum",
         "evaluate",
+        "formatIssue",
+        "formatIssues",
+        "formatLocation",
         "interpolate",
-        "isJsExpr"
+        "isJsExpr",
+        "relocate",
+        "validateOptions"
       ]
     },
     "@deepseek-ai/dsh-agent": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": ["Agent", "AgentOptions", "AgentRegistry", "PreStepDecision"],
       "exports": [
         "Agent",
@@ -102,6 +112,8 @@
         "AssistantStreamFrame",
         "CancelOptions",
         "ConsumedWork",
+        "ConsumedWorkFoldState",
+        "CreateAgentFromDataOptions",
         "CreateAgentOptions",
         "Inbox",
         "InboxState",
@@ -121,13 +133,14 @@
         "assembleContextFor",
         "emitAgentEvent",
         "foldConsumedWork",
+        "foldConsumedWorkForEvent",
         "installModelSelection",
         "modelSelectionProjectionDefinition",
         "turnBoundaryProjectionDefinition"
       ]
     },
     "@deepseek-ai/dsh-agent-preset-registry": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": ["PresetDefinition"],
       "exports": [
         "AgentPreset",
@@ -144,7 +157,7 @@
       ]
     },
     "@deepseek-ai/dsh-client-ui-slots": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": ["PropsRuntime"],
       "exports": [
         "ActionsDecl",
@@ -245,12 +258,13 @@
         "Translate",
         "TranslateNS",
         "UseFactorySlot",
+        "apply",
         "resolveSlotLabel",
         "standardHookPropName"
       ]
     },
     "@deepseek-ai/dsh-jobs": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": ["JobId", "JobRegistry", "JobSpec", "JobView"],
       "exports": [
         "JOB_ERROR_CODES",
@@ -283,7 +297,7 @@
       ]
     },
     "@deepseek-ai/dsh-llm": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": [
         "ContentBlock",
         "ContextFormed",
@@ -303,8 +317,6 @@
         "APP_IDENTITY",
         "AdapterRegistrationHandle",
         "AlwaysRetryPolicyConfig",
-        "ApiKeyCheck",
-        "ApiKeyRejection",
         "AppIdentity",
         "AssistantMessage",
         "AssistantProviderMetadata",
@@ -393,6 +405,7 @@
         "StreamChunk",
         "SystemMessage",
         "SystemPromptMessageSource",
+        "SystemPromptSectionState",
         "SystemPromptUpdate",
         "TextBlock",
         "TimedStreamChunk",
@@ -409,7 +422,6 @@
         "ToolUpdate",
         "UserMessage",
         "assembleAssistantStream",
-        "assertUsableApiKey",
         "assistantStreamChunks",
         "assistantStreamFirstTokenTime",
         "assistantStreamHasVisibleContent",
@@ -428,6 +440,7 @@
         "createUserMessage",
         "errorChain",
         "expandAssistantStream",
+        "extractTextContent",
         "fileHandleText",
         "freezeMessage",
         "isAgentLoopRequest",
@@ -439,12 +452,12 @@
         "joinAssistantStreamText",
         "lastAssistantStreamChunk",
         "markAgentLoopRequest",
-        "normalizeApiKey",
         "offloadedImageText",
         "projectFilesToText",
         "projectImagesForTextModel",
         "projectOffloadedImages",
         "projectToolUpdates",
+        "requestImageBudgetFailure",
         "requestImageHandleText",
         "requiredImageOffload",
         "resolveImageAttachmentAccess",
@@ -452,11 +465,12 @@
         "runFirstTokenTime",
         "runFirstVisibleTime",
         "textOnlyImageText",
+        "uniqueRequestImageRefs",
         "userAgent"
       ]
     },
     "@deepseek-ai/dsh-sandbox-policy": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": ["setSandboxMode"],
       "exports": [
         "Config",
@@ -467,40 +481,40 @@
       ]
     },
     "@deepseek-ai/dsh-session": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": ["SessionId"],
       "exports": [
         "AgentCancelCause",
         "AssistantMessage",
-        "CreateSessionOptions",
+        "CheckSessionLogResult",
         "DeveloperMessage",
         "EpochHeader",
         "KNOWN_SESSION_EVENT_TYPES",
+        "MESSAGE_PROJECTION_EVENT_TYPES",
         "OptionalSessionSeq",
         "PluginRecord",
         "PluginRecordMap",
         "PluginRecordType",
-        "PrepareSessionOptions",
         "RequestContext",
         "RequestHeaderReason",
-        "RestoredSessionOptions",
         "SESSION_FORMAT_VERSION",
         "Session",
+        "SessionConstructionOptions",
         "SessionEvent",
         "SessionEventInput",
         "SessionEventMap",
         "SessionEventType",
         "SessionForkError",
         "SessionForkErrorCode",
-        "SessionForkSource",
         "SessionHeader",
+        "SessionHeaderMeta",
         "SessionId",
         "SessionLogOffset",
         "SessionMessageProjection",
         "SessionMessageProjectionContext",
-        "SessionPreparation",
-        "SessionPreparationOptions",
+        "SessionOrigin",
         "SessionSeedEventState",
+        "SessionSeedMode",
         "SessionSeq",
         "SessionSeqCursor",
         "SessionStore",
@@ -511,7 +525,9 @@
         "SurfaceFoldResult",
         "SurfaceIntent",
         "SurfaceOp",
+        "SurfaceTransitionValidator",
         "SystemMessage",
+        "SystemSurfaceNode",
         "TOOL_NOT_STARTED",
         "TOOL_OUTCOME_UNKNOWN",
         "ToolCallRecovery",
@@ -521,26 +537,26 @@
         "TurnEndReasonMap",
         "UserMessage",
         "adoptSessionEvent",
-        "appendPluginRecord",
+        "assertSourceEventReferences",
         "buildForkSeed",
-        "canonicalHeader",
+        "buildSessionHeader",
+        "checkSessionLog",
         "decodeSeqRanges",
         "deriveEventMessage",
         "encodeSeqRanges",
-        "foldRequestHeader",
-        "foldSurface",
-        "headerEquals",
         "interruptedTurnClosers",
         "isAppendSurfaceEvent",
         "isReplacementSurfaceEvent",
         "isSurfaceEligibleType",
         "isSurfaceEvent",
-        "pluginRecordOf",
-        "snapshotSessionEvent"
+        "needsInheritedSeedMarker",
+        "snapshotSessionEvent",
+        "validateSessionEventData",
+        "validateSurfaceMetadata"
       ]
     },
     "@deepseek-ai/dsh-settings": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": ["SettingsForms"],
       "exports": [
         "RedactedSecret",
@@ -555,7 +571,7 @@
       ]
     },
     "@deepseek-ai/dsh-skill": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": [
         "SkillCandidate",
         "SkillDefinition",
@@ -575,6 +591,7 @@
         "SkillCandidate",
         "SkillCatalogSnapshot",
         "SkillDefinition",
+        "SkillError",
         "SkillInvocationPolicy",
         "SkillInvocationSource",
         "SkillLookupOptions",
@@ -591,11 +608,12 @@
         "isModelInvocable",
         "isSkillName",
         "isUserInvocable",
-        "renderSkillContent"
+        "renderSkillContent",
+        "type SkillErrorCode"
       ]
     },
     "@deepseek-ai/dsh-subagent": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": [
         "SubagentActivation",
         "SubagentActivationSpec",
@@ -609,8 +627,6 @@
         "AssistantOutputFold",
         "ChildComposition",
         "Config",
-        "ContinuableCreateRequest",
-        "ContinuableCreateSpec",
         "ContinuableSubagentDescriptorData",
         "ContinuableSubagentDescriptorInput",
         "DelegatedPolicyOverrides",
@@ -625,6 +641,7 @@
         "SubagentActivationSpec",
         "SubagentAddress",
         "SubagentCapabilities",
+        "SubagentCapacity",
         "SubagentCatalogEntry",
         "SubagentCatalogRow",
         "SubagentDelivery",
@@ -647,6 +664,8 @@
         "SubagentRunId",
         "SubagentRunInfo",
         "SubagentRuntime",
+        "SubagentSelectModelReceipt",
+        "SubagentSelectModelRequest",
         "SubagentSendMessageOptions",
         "SubagentSettledMessageSource",
         "SubagentStartRequest",
@@ -669,11 +688,12 @@
         "resolveChildDepth",
         "settleRunResult",
         "snapshotSubagentDescriptor",
-        "subprocessRunHandle"
+        "subprocessRunHandle",
+        "type SubagentErrorCode"
       ]
     },
     "@deepseek-ai/dsh-tools": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": [
         "JsonSchemaNode",
         "PreToolDecision",
@@ -684,6 +704,7 @@
         "ToolRuntime"
       ],
       "exports": [
+        "AgentToolRegistry",
         "ArrayValueSchemaSpec",
         "BooleanValueSchemaSpec",
         "DefineToolOptions",
@@ -693,6 +714,8 @@
         "FileLocation",
         "GenericCallView",
         "GenericResultView",
+        "HostUnavailableError",
+        "HostUnsupportedError",
         "InferArgs",
         "InferValue",
         "IntegerValueSchemaSpec",
@@ -701,6 +724,7 @@
         "JsonSchemaScalar",
         "JsonSchemaType",
         "JsonValueSchemaSpec",
+        "NativeToolRegistry",
         "NullValueSchemaSpec",
         "NumberValueSchemaSpec",
         "ObjectJsonSchema",
@@ -714,7 +738,6 @@
         "RUN_CODE_NAME",
         "ReadFileLine",
         "ReadResultView",
-        "ResolvedToolSet",
         "SearchFileMatches",
         "SearchLineMatch",
         "SearchMatchesResultView",
@@ -725,15 +748,15 @@
         "TOOL_ABORTED_BEFORE_DISPATCH",
         "TerminalCallView",
         "TerminalResultView",
-        "ToolActivationContext",
-        "ToolActivationError",
         "ToolArgsError",
         "ToolBatchExecutionError",
         "ToolBatchInput",
         "ToolBatchResult",
         "ToolCallKind",
+        "ToolCallParent",
         "ToolCallResult",
         "ToolCallView",
+        "ToolCompositionError",
         "ToolContextUnavailableError",
         "ToolDefinition",
         "ToolDispatchExecution",
@@ -745,22 +768,24 @@
         "ToolExecutionResult",
         "ToolExecutionSuccess",
         "ToolExecutionToken",
-        "ToolExecutor",
-        "ToolExecutorUnavailableError",
         "ToolFailure",
         "ToolGuard",
         "ToolGuardDenial",
-        "ToolModelInput",
+        "ToolGuidance",
+        "ToolHostId",
+        "ToolHostMode",
+        "ToolHostTarget",
         "ToolNotFoundError",
         "ToolOutputDefinition",
         "ToolOutputError",
-        "ToolPromptSection",
-        "ToolRegistrationOptions",
+        "ToolRegistry",
+        "ToolRegistryUnavailableError",
         "ToolRestriction",
         "ToolResult",
         "ToolResultView",
         "ToolRunContext",
         "ToolRuntime",
+        "ToolStep",
         "ToolsService",
         "ValueSchemaAnnotations",
         "ValueSchemaSpec",
@@ -782,7 +807,7 @@
       ]
     },
     "@deepseek-ai/dsh-typert-protocol": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": [
         "InvocationDescriptor",
         "InvocationParameterDescriptor",
@@ -895,7 +920,7 @@
       ]
     },
     "@deepseek-ai/dsh-typert-registry": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": ["TypertContribution"],
       "exports": [
         "TypertContribution",
@@ -920,11 +945,12 @@
       ]
     },
     "@deepseek-ai/dsh-working-directory": {
-      "version": "0.2.2-rc.5",
+      "version": "0.3.0-rc.1",
       "imported": ["WorkingDirectoryService"],
       "exports": [
         "Config",
         "WorkingDirectoryError",
+        "WorkingDirectoryHost",
         "WorkingDirectoryService",
         "type WorkingDirectoryErrorCode"
       ]

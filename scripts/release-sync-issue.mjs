@@ -89,15 +89,22 @@ export function planSync({ target, gate, forkVersion, stamp, existing }) {
   if (!existing) {
     return { action: "create", title, body, labels, removeLabels, reason: gate.verdict };
   }
+  if ((existing.labels ?? []).includes("auto-sync-running")) {
+    return {
+      action: "noop",
+      reason: `#${existing.number} is running; leaving its task alone`,
+    };
+  }
   const previous = String(existing.title ?? "").slice(TITLE_PREFIX.length);
   const moved = normalizeVersion(previous) !== normalizeVersion(target);
+  const retryLabels = held ? [] : ["auto-sync-done", "auto-sync-failed", "needs-human"];
   return {
     action: "update",
     number: existing.number,
     title,
     body,
     labels,
-    removeLabels,
+    removeLabels: [...new Set([...removeLabels, ...retryLabels])],
     comment: moved
       ? `Target moved from \`${previous || "unknown"}\` to \`${target}\`: ${gate.reason}`
       : null,

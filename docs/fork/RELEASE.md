@@ -32,7 +32,7 @@ node scripts/release-gate.mjs --target v0.6.0-rc.2 --json
 
 判定是自愈的：`release-held` 的 issue 每天由 `.github/workflows/upstream-sync.yml` 重判一次，条件满足自动翻成 `upstream-release`，不需要人再拍一次。
 
-当前（2026-11-30）的状态：上游 `v0.6.0-rc.2` 要求 `>=0.2.3-alpha.3`，npm 上最新的 rc 是 `0.2.2-rc.5`，所以是 **hold**。`0.2.3-rc.*` 一发版，这条自动变成可跑。
+当前（2026-12-13）的状态：上游 `v0.6.0-rc.3` 要求 `>=0.2.3-alpha.3`，npm 上的 rc `0.3.0-rc.1` 已满足，所以判定为 **run**。DSH 0.3.0-rc.1 的基线已经落在本仓；下一次上游 release 会按新基线重跑移植。
 
 ## issue 的三种状态
 

@@ -134,6 +134,29 @@ describe("release sync issue", () => {
     expect(plan.comment).toBe(null);
   });
 
+  it("clears terminal labels so a failed run is retried", () => {
+    const plan = planSync({
+      target: "v0.6.0-rc.2",
+      gate: runGate,
+      forkVersion: "0.5.7",
+      stamp: { release: "v0.3.1" },
+      existing: { ...existing, labels: ["auto-sync-failed"] },
+    });
+    expect(plan.action).toBe("update");
+    expect(plan.removeLabels).toContain("auto-sync-failed");
+  });
+
+  it("leaves a running task alone", () => {
+    const plan = planSync({
+      target: "v0.6.0-rc.2",
+      gate: runGate,
+      forkVersion: "0.5.7",
+      stamp: { release: "v0.3.1" },
+      existing: { ...existing, labels: ["auto-sync-running"] },
+    });
+    expect(plan).toEqual({ action: "noop", reason: "#19 is running; leaving its task alone" });
+  });
+
   it("assigns the issue from the repository name, not the api user", () => {
     expect(defaultAssignee("paipaipai666/dsh-pstack")).toBe("paipaipai666");
     expect(defaultAssignee("solo")).toBe("solo");

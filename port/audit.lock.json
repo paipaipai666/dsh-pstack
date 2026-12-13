@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "id": "dsh-0.2.2-rc.5@pstack-eb55343ae3a4756eb49fee9367d1e870992414b4",
-    "compatibilityKey": "dsh-0.2.2-rc.2+port-v1",
-    "previous": "dsh-0.2.2-rc.5@pstack-4d5593ed7f5d978ab643800443aad3d8c131d289",
-    "transition": "normal"
+    "id": "dsh-0.3.0-rc.1@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+    "compatibilityKey": "dsh-0.3.0-rc.1+port-v1",
+    "previous": "dsh-0.2.2-rc.5@pstack-eb55343ae3a4756eb49fee9367d1e870992414b4",
+    "transition": "breaking"
   },
   "items": {
     "CAP-001": {
@@ -43,7 +43,7 @@
       "requirement": "插件提供 `pstack_skill` 按名称加载隐藏技能，支持 `resource` 子路径。验收：加载 `poteto-mode` 的 `playbooks/babysit.md` 并返回正文。",
       "conflict": "`skill` 工具与插件提供的 `pstack_skill` 是两套加载入口。同名技能同时存在时模型可能选错。约定 `skill` 只加载模型目录内的技能，隐藏技能用 `pstack_skill` 或直接读文件。",
       "residual": "被 `disable-model-invocation` 隐藏的技能不会出现在模型目录，模型不能自动发现，只能靠技能正文点名或用户显式调用。",
-      "sourceDigest": "sha256:5697f04cf194929a822aacfce529fc1a639ae8d25b1babe9201b657301a8489f"
+      "sourceDigest": "sha256:1264f94f1defd2cc0729a7bb958bcb7df04db521e193fffd41c9c7df97667ca5"
     },
     "CAP-005": {
       "key": "Read",
@@ -223,7 +223,7 @@
       "requirement": "插件提供 `pstack_models` 工具枚举完整 provider、model 与 effort。角色配置把 Cursor `claude-*` slug 映射到实际路由；未配置映射时报错，不照抄 slug。验收：`pstack_models` 返回完整列表，角色配置解析出实际 `provider`、`model`、`reasoning_effort`。",
       "conflict": "DSH 的模型选择设置会记录会话路由，插件角色配置（见 CAP-028）又会覆盖每个角色的路由。两个来源同时生效时以插件角色配置为准，但用户在界面改的模型可能被静默覆盖。",
       "residual": "Cursor slug 与实际路由之间需要维护映射表，DSH 升级或供应商变化后要重新映射。技能正文的 slug 由 `toDshText` 按命名族转译，新增命名族（不是 `claude-*`、`gemini-*`、`grok-*`、`gpt-*`）时要补一条规则，否则会在发布目录里残留。",
-      "sourceDigest": "sha256:3068ea0d84be9ffe2a93a7ee1baf21752bb8c3a069a556518a050a58ab515e62"
+      "sourceDigest": "sha256:becf42a327742ca8ebc4c2425df11f10d59f9be7ba2d1b20fbca4be016b9a5f8"
     },
     "CAP-024": {
       "key": "grok-slug",
@@ -290,7 +290,7 @@
       "recommendation": "🟢 直接映射。生成器把 `.cursor/skills` 改写为 `.agents/skills`。安装前检查技能重名，撞名时保留项目技能。",
       "conflict": "`.dsh/skills`、`.agents/skills`、插件内置技能与用户技能目录有优先级。同名技能会被高优先级根覆盖，pstack 生成树与项目自定义技能可能撞名。",
       "residual": "没有命名空间隔离，技能名必须全局唯一。",
-      "sourceDigest": "sha256:2f2377763f82edefde95943ba194c5ef9edc3db5db7c9b173fcc7f59da2f1ad3"
+      "sourceDigest": "sha256:4d832fe0462b0bebdac2d42ae7d266ef130f2e74454c722fdf27d45048de45df"
     },
     "CAP-031": {
       "key": ".cursor/rules",
@@ -299,7 +299,7 @@
       "recommendation": "🟢 直接映射。规则内容改写进 `AGENTS.md`。角色模型规则走 CAP-028 的插件配置文件，不写进 `AGENTS.md`。",
       "conflict": "`AGENTS.md` 与插件内的角色规则都会进入上下文，内容冲突时模型无法判断优先级。",
       "residual": "DSH 没有 `.mdc` 的 glob 作用域与 alwaysApply 语义，规则对所有会话生效。",
-      "sourceDigest": "sha256:f6665e0df0ac39d9d8183eb077ce750a0e5594d1d78fdedf29bf32b408f17b52"
+      "sourceDigest": "sha256:084940b8953d9a7e6fbaa302e22bd82994e077c4bc09debd153f48a816f82cb9"
     },
     "CAP-032": {
       "key": ".cursor/plugins",
@@ -326,7 +326,7 @@
       "recommendation": "🟢 直接映射。会话检索改用 `session_search`、`session_event_search`、`session_event_read` 与 `session_trace`，只读当前工作区。不实现 JSONL 文件读取。",
       "conflict": "会话搜索工具与官方会话搜索插件可能同时提供搜索入口，结果范围相同但排序可能不同。",
       "residual": "没有直接 JSONL 路径，跨工作区读取被禁止，recall 只能读当前工作区。",
-      "sourceDigest": "sha256:aa6b35659857f29dae691b704e7d48804cd9542158bbf20f7710321b4e83effc"
+      "sourceDigest": "sha256:07b98a9a39bbf487c2839dc8a3375ebafd03bb6af23f052f56d83c5a13adcd3e"
     },
     "CAP-035": {
       "key": "Cursor Automations",

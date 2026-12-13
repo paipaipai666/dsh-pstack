@@ -714,7 +714,7 @@ export function apply(ctx: PstackDoctorHost): void {
       },
       resolveToolNames: (exec) => {
         try {
-          return ctx.tools.schemas(exec.agent).map((schema) => schema.name);
+          return ctx.tools.getAll(exec.agent).map((schema) => schema.name);
         } catch {
           return [];
         }

@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 24.22.1
+          node-version: 24.22.3
 
       - name: Ensure DSH sync labels
         env:
@@ -52,12 +52,34 @@ jobs:
           set -euo pipefail
           existing="$(gh issue list --state open --search "Upstream DSH in:title" --json number --jq ".[0].number // empty")"
           if [ -n "$existing" ]; then
-            gh issue edit "$existing" --body-file /tmp/dsh-issue.md --add-label "risk:$RISK"
+            info="$(gh issue view "$existing" --json title,labels --jq '[.title, ([.labels[].name] | join(","))] | @tsv')"
+            title="${info%%$'\t'*}"
+            labels="${info#*$'\t'}"
+            case ",$labels," in
+              *,auto-sync-running,*)
+                echo "DSH sync #$existing is running; leaving it alone."
+                exit 0
+                ;;
+            esac
+            retry=false
+            case ",$labels," in
+              *,auto-sync-failed,*|*,auto-sync-done,*) retry=true ;;
+            esac
+            if [ "$title" = "Upstream DSH: $LATEST" ] && [ "$retry" = false ]; then
+              echo "An open DSH issue is already current."
+              exit 0
+            fi
+            gh issue edit "$existing" --title "Upstream DSH: $LATEST" --body-file /tmp/dsh-issue.md --add-label "risk:$RISK"
             if [ "$AUTOMERGE" = "true" ]; then
               gh issue edit "$existing" --add-label automerge
             else
               gh issue edit "$existing" --remove-label automerge || true
             fi
+            for label in auto-sync-done auto-sync-failed needs-human; do
+              if [[ ",$labels," == *",$label,"* ]]; then
+                gh issue edit "$existing" --remove-label "$label"
+              fi
+            done
             gh issue comment "$existing" --body "Target refreshed to \`$LATEST\`."
             exit 0
           fi

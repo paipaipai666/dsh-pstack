@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.0
+
+DSH 基线从 `0.2.2-rc.5` 换到 `0.3.0-rc.1`，同时同步上游 pstack 0.15.51（`upstream/cursor-plugins` 提交 `aa9d1dfe`）。兼容键换成 `dsh-0.3.0-rc.1+port-v1`，`engines.dsh` 改为 `>=0.3.0-rc.1`，`engines.node` 与 CI/devEngines 改为 `>=24.22.3`。
+
+### Breaking
+
+- `@deepseek-ai/dsh-tools` 的 `ToolRegistry`/`ToolsService` 用 `getAll(scope?)` 取代 `schemas(scope?)`。`src/host-contract.ts` 的 `ToolsHost` 改到 `getAll`，`src/doctor.ts` 的工具名探测改读 `getAll(exec.agent).map((tool) => tool.name)`；`vp run typecheck` 通过，`node scripts/dsh-api-surface.mjs --check` 确认其余导入符号仍被导出。
+- 运行时依赖随宿主升级：`@deepseek-ai/cordis` 4.2.0、`cordis-plugin-loader` 1.2.0、`schemastery` 3.20.0。
+- DSH 0.3.0-rc.1 的 `engines.node` 是 `^24.22.3 || >=26.13.1`；`devEngines.runtime`、CI、release 与两个 sync workflow 的 Node pin 都改到 `24.22.3`。
+
+### Changed
+
+- 标准模式根预设去掉了 `tool-fs` 的 `applyPatch`，把 `tool-office` 换成 `tool-document`，并新增 `tool-cordis`；`preset-cordis` 的 `order` 从 4 到 5，`tool-skill` 新增 `excludedSkills: [official-plugins, personalized-pages]`。`cordis.patch.yml` 的 poteto-mode、pstack-auto 与 creator 预设按此对齐，预设基线换到 `tests/fixtures/dsh-0.3.0-rc.1`；`node scripts/preset-drift.mjs --fetch` 对两个预设都报匹配。
+- 上游 0.15.51 只有一个提交 `feat(pstack): add /no-prose skill, eval playbook controls, and /reframe recipe (#1422)`：新增 `/no-prose` 技能，重写 `skills/poteto-mode/playbooks/eval.md` 的盲测流程，并在 README、poteto-help、recipes 与指南里补入口。`port/patches/skills.md` 的 eval `Find` 改为覆盖新步骤 6 整段，生成器 `--check` 通过。
+- `port/audit.md` 与 `port/audit.lock.json` 移到基线 `dsh-0.3.0-rc.1@pstack-aa9d1dfe`，`transition` 为 `breaking`。`vpx port/scan.mjs --check-lock` 只有 CAP-004、CAP-023、CAP-030、CAP-031、CAP-034 的 `sourceDigest` 变化；15 条因上游新增内容而前移的引用已按新行号更新。
+- 双语 README 的兼容表新增 `dsh-0.3.0-rc.1+port-v1` 行；`docs/fork/COMPATIBILITY.md` 记录 DSH 0.3.0-rc.1 与 pstack 0.15.51 的变化。
+
+### Verification
+
+- `vp run typecheck`、`vp run build`、`vp test`（48 文件 405 例）、`vp run test:runtime`、`vp run generate:check`、`port/scan.mjs --check-lock`、`--check port/audit.md`、`--check-shipped`、`vp run compatibility:check`、`skills-lock.mjs --check`、`check-comments.mjs`、`check-dsh-pins.mjs`、`dsh-api-surface.mjs --check` 均通过；完整输出见 `docs/fork/VERIFY.md` 的本轮记录。
+
 ## 0.5.9
 
 同步上游 pstack 0.15.50（`upstream/cursor-plugins` 提交 `eb55343a`）。DSH 范围与兼容键 `dsh-0.2.2-rc.2+port-v1` 不变，因此是在同一基线上的补丁版本。

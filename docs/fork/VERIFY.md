@@ -48,3 +48,18 @@ vp run ui:auto-preset -- '<token URL>'
 - 门禁失败：worker 把失败输出交回 agent 修复，最多三轮。
 - 三轮仍失败：任务停下并标记 `needs-human`，附失败命令与输出；不无限重试、不降低门禁。
 - agent 判断目标本身不可执行（例如 gate 判 hold）：写 `.dsh-decision.json` 说明原因，任务停下等回复，不产生半成品分支。
+
+## 本轮记录（2026-12-13，0.6.0）
+
+环境：Windows 11，项目 `devEngines` 下载的 Node `24.22.3`，pnpm `12.15.0`。Windows 上 `tsgo` 写系统临时目录会被拒绝，因此 `vps:check` 与打包命令带 `TEMP=.tmp`、`TMP=.tmp`；这不改仓库配置。
+
+| 命令 | 退出码 | 关键输出 |
+|---|---|---|
+| `TEMP=.tmp TMP=.tmp pnpm run vps:check` | 0 | `vp fmt --check` 无改动；`vp run typecheck` 通过；`vp test` 48 文件 405 例通过；`test:runtime` 79 例（69 通过、10 跳过）；`pstack is up to date`；`LOCK OK 67 项，全部沿用`；`217 条引用全部成立`；`SHIPPED OK`；`Compatibility tables current for dsh-0.3.0-rc.1+port-v1 (0.6.0)`；`skills-lock` 全部匹配；`dsh pins: ... agree`；`dsh api surface: 16 package(s) still export what we use` |
+| `node scripts/preset-drift.mjs --fetch` | 0 | `standard: matches dsh-0.3.0-rc.1`、`cordis: matches dsh-0.3.0-rc.1` |
+| `pnpm exec node scripts/release-gate.mjs --target v0.6.0-rc.3 --json --no-fail` | 0 | `verdict: run`，`dsh: 0.3.0-rc.1`，`warnings: []` |
+| `pnpm exec node scripts/check-dsh-upstream.mjs --json --no-fail` | 0 | `current: 0.3.0-rc.1`，`up_to_date: true` |
+| `node scripts/check-upstream.mjs --no-fail` | 0 | `current: 0.15.51`，`latest: 0.15.51`，`up_to_date: true` |
+| `DSH_CLI=<dsh 0.3.0-rc.1> node scripts/smoke-install.mjs artifacts/paipaipai666-dsh-pstack-0.6.0.tgz` | 0 | `smoke-install OK`，隔离 `DSH_HOME` 的 `--dump-config` 列出 bundle 与五个 preset 行 |
+
+未在本机验证：Electron / Desktop 界面与真实模型会话（见上表）。合并前按仓库要求在 Windows 上补跑 `test:desktop` 与 `ui:auto-preset`。

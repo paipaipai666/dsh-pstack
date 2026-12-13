@@ -101,7 +101,7 @@ export type SubagentsHost = Pick<
 export type { JsonSchemaNode, ToolDefinition, ToolOutputDefinition, ToolRunContext };
 
 /** The slice of `ctx.tools` this plugin registers against. */
-export type ToolsHost = Pick<ToolRuntime, "register" | "get" | "schemas">;
+export type ToolsHost = Pick<ToolRuntime, "register" | "get" | "getAll">;
 
 /** The slice of `ctx.jobs` a background script run needs. */
 export type JobsHost = Pick<JobRegistry, "start" | "get">;

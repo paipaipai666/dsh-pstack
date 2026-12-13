@@ -1,6 +1,6 @@
 # Fork status
 
-Updated 2026-11-30. Base: upstream `dsh-pstack 0.3.1` (`2d577b1`). Package: `@paipaipai666/dsh-pstack`
+Updated 2026-12-13. Base: upstream `dsh-pstack 0.3.1` (`2d577b1`). Package: `@paipaipai666/dsh-pstack`
 `0.6.0`. Bundled pstack: upstream `0.15.51` (`aa9d1dfe`). DSH baseline: `0.3.0-rc.1`.
 
 ## A. Fork foundation

@@ -109,4 +109,6 @@ DSH 分支的完整 workflow 还没有在真实版本升级 PR 上跑过；`dsh-
 | `POST /repos/.../check-runs`（worker token） | 403 | token 没有 `checks:write`；改用 `repository_dispatch` |
 | `POST /repos/.../dispatches`（worker token） | 204 | dispatch 权限可用；`.github/workflows/issue-autosync-check.yml` 用 Actions token 创建 check |
 
-当前拆分：通用引擎在 `issue-autosync/internal/risk`；dsh-pstack 只保留 `.github/risk-policy.json`、`scripts/dsh-invariants.mjs` 和已有信号命令（`check-dsh-pins`、`check-breaking`）。历史数据仍见上一节：11 个 auto PR 全部 patch，但新模型分为 7 Green、2 Yellow、2 Red。
+当前拆分：通用引擎在 `issue-autosync/internal/risk`；dsh-pstack 只保留 `.github/risk-policy.json`、`scripts/dsh-invariants.mjs` 和已有信号命令（`check-dsh-pins`、`check-breaking`）。
+
+本次没有 push；`issue-autosync-check.yml` 要等 `fork/main` 上出现后才会处理 dispatch。推送后的第一次 worker sweep 会对打开的 PR 发布 `Gate surface`/`DSH review`，届时需要确认 Actions 的 `GITHUB_TOKEN` 确实拿到 `checks:write`。历史数据仍见上一节：11 个 auto PR 全部 patch，但新模型分为 7 Green、2 Yellow、2 Red。

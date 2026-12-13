@@ -102,13 +102,27 @@ DSH 分支的完整 workflow 还没有在真实版本升级 PR 上跑过；`dsh-
 | 命令 | 退出码 | 关键输出 |
 |---|---|---|
 | `go test ./...`（`D:\code\dsh\issue-autosync`） | 0 | 337 passed in 27 packages；含历史 pstack 样本、DSH manifest/workspace/API 漂移、gate 豁免、label 变化后重发 check |
-| `pnpm exec vp test run tests/dsh-invariants.test.ts` | 0 | 5 例通过（manifest/workspace/API 信号） |
+| `pnpm exec vp test run tests/dsh-invariants.test.ts` | 0 | 6 例通过（manifest/workspace/API 信号） |
 | `pnpm run vps:check` | 0 | 删除项目内风险脚本/工作流后仍全过 |
 | `pnpm exec vp check` | 0 | 0 errors，7 warnings |
-| worker 部署 | 0 | `issue-autosync 0.7.0`，sha256 `5a9914c3...`；`issue-autosync-serve` active，health `ok` |
+| worker 部署 | 0 | `issue-autosync 0.7.0`，sha256 `248c653b...`；`issue-autosync-serve` active，health `ok` |
 | `POST /repos/.../check-runs`（worker token） | 403 | token 没有 `checks:write`；改用 `repository_dispatch` |
 | `POST /repos/.../dispatches`（worker token） | 204 | dispatch 权限可用；`.github/workflows/issue-autosync-check.yml` 用 Actions token 创建 check |
 
 当前拆分：通用引擎在 `issue-autosync/internal/risk`；dsh-pstack 只保留 `.github/risk-policy.json`、`scripts/dsh-invariants.mjs` 和已有信号命令（`check-dsh-pins`、`check-breaking`）。
 
-本次没有 push；`issue-autosync-check.yml` 要等 `fork/main` 上出现后才会处理 dispatch。推送后的第一次 worker sweep 会对打开的 PR 发布 `Gate surface`/`DSH review`，届时需要确认 Actions 的 `GITHUB_TOKEN` 确实拿到 `checks:write`。历史数据仍见上一节：11 个 auto PR 全部 patch，但新模型分为 7 Green、2 Yellow、2 Red。
+dsh-pstack 已 push；`issue-autosync` 源码仍在本地 commit（`b612157`），VPS 二进制已部署 `248c653b...`。`issue-autosync-check.yml` 随 dsh-pstack push 生效，首次真实 smoke 见下。
+
+### Worker 发布 check 的 smoke（PR #38）
+
+| 检查 | 结果 |
+|---|---|
+| `Gate surface` | pass（worker dispatch -> `issue-autosync check` -> Actions token） |
+| `DSH review` | pass，summary `lane: green/light`；`pins` 和 `invariants` 信号通过 |
+| `issue-autosync check` workflow | success（3 次 dispatch） |
+| `Check (Linux)` / `Check (Windows smoke)` / `Install smoke (Linux)` | pass |
+| `Version bump (auto PRs)` | fail（smoke 分支故意不 bump 版本；非 required check） |
+
+第一次 `DSH review` 失败暴露了 `dsh-invariants` 的误报：未变化的非 DSH `devDependencies`/`engines` 被当成变更。修复为“只比较实际变化的字段”，提交 `9677686`；rebase smoke 分支后重跑，`DSH review` 变 `green/light`，PR #38 已关闭并删除分支。
+
+历史数据仍见上一节：11 个 auto PR 全部 patch，但新模型分为 7 Green、2 Yellow、2 Red。

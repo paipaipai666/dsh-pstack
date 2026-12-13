@@ -17,6 +17,10 @@ const LABELS = [
   ["risk:major", "D93F0B", "Large change: unattended start allowed, publishing is human"],
 ];
 
+export function releaseTrackingDisabled(stamp) {
+  return stamp?.follow === false;
+}
+
 export function normalizeVersion(value) {
   return String(value ?? "")
     .trim()
@@ -221,13 +225,33 @@ async function main() {
   const argv = process.argv.slice(2);
   const repo = readOption(argv, "repo") || DEFAULT_REPO;
   const dryRun = argv.includes("--dry-run");
+  const forkVersion = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
+  const stamp = JSON.parse(readFileSync(join(ROOT, "docs/fork/upstream-base.json"), "utf8"));
+  const existing = openReleaseIssue(repo);
+  if (releaseTrackingDisabled(stamp)) {
+    if (dryRun) {
+      console.log(JSON.stringify({ disabled: true, existing }, null, 2));
+      return;
+    }
+    if (existing) {
+      gh([
+        "issue",
+        "close",
+        String(existing.number),
+        "--repo",
+        repo,
+        "--comment",
+        "Upstream release tracking is disabled in `docs/fork/upstream-base.json`; this fork stays on its recorded base.",
+      ]);
+      console.log(`closed #${existing.number}: release tracking disabled`);
+    }
+    console.log("release sync: disabled by docs/fork/upstream-base.json");
+    return;
+  }
   const target = readOption(argv, "target") || latestRelease();
   const upstream = fetchUpstreamPackage(target);
   const versions = await fetchPublishedVersions();
   const gate = decideGate({ target, upstream, versions, node: process.versions.node });
-  const forkVersion = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
-  const stamp = JSON.parse(readFileSync(join(ROOT, "docs/fork/upstream-base.json"), "utf8"));
-  const existing = openReleaseIssue(repo);
   const plan = planSync({ target, gate, forkVersion, stamp, existing });
   if (dryRun) {
     console.log(JSON.stringify({ target, gate, existing, plan }, null, 2));

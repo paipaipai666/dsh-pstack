@@ -16,6 +16,8 @@ DSH 基线从 `0.2.2-rc.5` 换到 `0.3.0-rc.1`，同时同步上游 pstack 0.15.
 - 上游 0.15.51 只有一个提交 `feat(pstack): add /no-prose skill, eval playbook controls, and /reframe recipe (#1422)`：新增 `/no-prose` 技能，重写 `skills/poteto-mode/playbooks/eval.md` 的盲测流程，并在 README、poteto-help、recipes 与指南里补入口。`port/patches/skills.md` 的 eval `Find` 改为覆盖新步骤 6 整段，生成器 `--check` 通过。
 - `port/audit.md` 与 `port/audit.lock.json` 移到基线 `dsh-0.3.0-rc.1@pstack-aa9d1dfe`，`transition` 为 `breaking`。`vpx port/scan.mjs --check-lock` 只有 CAP-004、CAP-023、CAP-030、CAP-031、CAP-034 的 `sourceDigest` 变化；15 条因上游新增内容而前移的引用已按新行号更新。
 - 双语 README 的兼容表新增 `dsh-0.3.0-rc.1+port-v1` 行；`docs/fork/COMPATIBILITY.md` 记录 DSH 0.3.0-rc.1 与 pstack 0.15.51 的变化。
+- `release.yml` 的无后缀稳定版改为发到 `latest`；`-rc.N` 与 `-alpha.N` 仍发各自 tag。
+- 不再跟进 `l246804/dsh-pstack` 的后续 release：`docs/fork/upstream-base.json` 加 `"follow": false`，`release-sync-issue.mjs` 关闭已有跟踪 issue 并每日 no-op。pstack 与 DSH 的同步不受影响。
 
 ### Verification
 

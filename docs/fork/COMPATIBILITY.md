@@ -9,7 +9,7 @@
 | DSH CLI | `D:\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd` |
 | DSH version | `0.3.0-rc.1` |
 | Bundled runtime Node | `v24.22.3` |
-| Fork source | `l246804/dsh-pstack` `v0.3.0-beta.1` |
+| Fork source | `l246804/dsh-pstack` `v0.3.1`, tracking disabled (`follow: false`) |
 | Upstream pstack | `0.15.51` |
 
 ## Verified on 2026-12-13

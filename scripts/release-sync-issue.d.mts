@@ -18,6 +18,9 @@ export interface SyncPlan {
   reason: string;
 }
 
+export function releaseTrackingDisabled(
+  stamp: { release?: string; follow?: boolean } | null,
+): boolean;
 export function normalizeVersion(value: unknown): string;
 export function defaultAssignee(repo: unknown): string;
 export function renderIssueBody(input: {

@@ -5,6 +5,7 @@ import {
   defaultAssignee,
   normalizeVersion,
   planSync,
+  releaseTrackingDisabled,
   renderIssueBody,
 } from "../scripts/release-sync-issue.mjs";
 
@@ -105,6 +106,12 @@ describe("release sync issue", () => {
         existing: null,
       }).action,
     ).toBe("noop");
+  });
+
+  it("disables release tracking when the base sets follow to false", () => {
+    expect(releaseTrackingDisabled({ release: "v0.3.1", follow: false })).toBe(true);
+    expect(releaseTrackingDisabled({ release: "v0.3.1" })).toBe(false);
+    expect(releaseTrackingDisabled(null)).toBe(false);
   });
 
   it("refreshes the open issue in place and explains a target move", () => {

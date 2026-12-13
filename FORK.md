@@ -177,8 +177,9 @@ pnpm exec vp run build
 pnpm exec vp test
 ```
 
-The account authenticates with a passkey rather than a TOTP app, so `npm publish --otp` cannot work.
-Publish through staging instead:
+`.github/workflows/release.yml` publishes through OIDC trusted publishing on a push to `fork/main`
+or a `v*` tag. A stable version goes to `latest`; `-rc.N` and `-alpha.N` go to their own tags. The
+manual staging fallback, for when OIDC is unavailable, is:
 
 ```bash
 node "$DSH_PNPM" pack --pack-destination artifacts
@@ -193,8 +194,7 @@ interactive terminal so npm can open the browser approval flow:
 npm dist-tag add @paipaipai666/dsh-pstack@<version> latest
 ```
 
-`.github/workflows/release.yml` is set up for OIDC trusted publishing instead, which is the route to
-prefer once the package owner configures it. Full details: [docs/fork/STATUS.md](docs/fork/STATUS.md#publishing).
+Full details: [docs/fork/STATUS.md](docs/fork/STATUS.md#publishing).
 
 ## Planned work
 

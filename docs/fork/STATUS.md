@@ -1,7 +1,8 @@
 # Fork status
 
-Updated 2026-12-13. Base: upstream `dsh-pstack 0.3.1` (`2d577b1`). Package: `@paipaipai666/dsh-pstack`
-`0.6.0`. Bundled pstack: upstream `0.15.51` (`aa9d1dfe`). DSH baseline: `0.3.0-rc.1`.
+Updated 2026-12-13. Base: upstream `dsh-pstack 0.3.1` (`2d577b1`), release tracking disabled
+(`follow: false`). Package: `@paipaipai666/dsh-pstack` `0.6.0`. Bundled pstack: upstream `0.15.51`
+(`aa9d1dfe`). DSH baseline: `0.3.0-rc.1`.
 
 ## A. Fork foundation
 
@@ -118,9 +119,9 @@ These `QF` ids are the fork's quality-fix completion record. They are independen
 
 ## Publishing
 
-- `@paipaipai666/dsh-pstack@0.5.0-beta.7` is the last published beta. The local package is now
-  `0.5.8`, after the `0.5.1`, `0.5.2`, `0.5.4`, `0.5.5`, `0.5.6`, and `0.5.7` patches; publish it with the OIDC
-  or staged flow below before claiming a registry install.
+- `0.5.9` is the current npm `latest`. The local package is now `0.6.0`; `release.yml` publishes a
+  stable version to `latest` through OIDC trusted publishing, so a push that changes the version is
+  the publish trigger. The staged flow below remains the manual fallback.
 - `0.5.0-beta.2` exists only because the `0.5.0-beta.1` tarball left out `docs/remote-worker.md`;
   `package.json#files` now lists that document.
   The later betas followed the same staged flow: beta.3 added the doctor workspace check and

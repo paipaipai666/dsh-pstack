@@ -2,15 +2,17 @@
 
 本页是一次「上游 `l246804/dsh-pstack` 发新 release，fork 怎么跟」的固定流程。它把过去需要人临场判断的三件事——跟不跟、什么时候跟、谁来点开跑——写成文件和脚本里的规则。
 
+> **当前不跟进。** `docs/fork/upstream-base.json` 记录 `"follow": false`，fork 固定在 `v0.3.1` 基线。`scripts/release-sync-issue.mjs` 会关闭已有的跟踪 issue，并在每日检查里直接 no-op。要恢复跟进，把 `follow` 改为 `true`。
+
 ## 边界
 
 | 项 | 规则 |
 |---|---|
-| 跟什么 | 上游 `l246804/dsh-pstack` 的 GitHub release（含 `rc`） |
+| 跟什么 | 当前不跟进。开关是 `docs/fork/upstream-base.json` 的 `follow`；打开后跟上游 `l246804/dsh-pstack` 的 GitHub release（含 `rc`） |
 | DSH 基线 | **只跟 rc 通道**；alpha 不进 catalog、不进 `engines.dsh`、不进 CI 安装版本 |
 | 内容同步 | `pstack-update`（`cursor/plugins` 的 pstack 版本）与 release 同步互不影响，等待期内照常执行 |
 | 启动审批 | 不需要。release 任务可以无人审批启动 |
-| 发布 | merge 可自动。稳定版先发 `next`，人工跑 `npm dist-tag add <pkg>@<version> latest`；rc/alpha 自动发对应 tag；GitHub release 由 workflow 生成 |
+| 发布 | merge 可自动。稳定版发 `latest`；rc/alpha 发对应 tag；GitHub release 由 workflow 生成 |
 | 失败 | 门禁连续三轮不过就停，交给人，不无限重试 |
 
 ## 判定规则
@@ -32,7 +34,7 @@ node scripts/release-gate.mjs --target v0.6.0-rc.2 --json
 
 判定是自愈的：`release-held` 的 issue 每天由 `.github/workflows/upstream-sync.yml` 重判一次，条件满足自动翻成 `upstream-release`，不需要人再拍一次。
 
-当前（2026-12-13）的状态：上游 `v0.6.0-rc.3` 要求 `>=0.2.3-alpha.3`，npm 上的 rc `0.3.0-rc.1` 已满足，所以判定为 **run**。DSH 0.3.0-rc.1 的基线已经落在本仓；下一次上游 release 会按新基线重跑移植。
+当前（2026-12-13）的状态：**不跟进**。`follow: false` 让生成器关闭 `#19` 并停止创建新的 release 跟踪 issue；DSH 0.3.0-rc.1 与 pstack 0.15.51 的同步照常走各自的通道。恢复到 `follow: true` 后，gate 仍按上表重判。
 
 ## issue 的三种状态
 
@@ -67,14 +69,13 @@ issue 标题固定为 `Upstream release: <tag>`。目标变了（例如先 `rc.1
 - `pnpm run vps:check` 在分支上通过，CI 全绿；
 - 兼容表、`CHANGELOG.md`、包版本已经按仓库规则更新。
 
-生成器每天读 `docs/fork/upstream-base.json`：`release` 与最新 tag 一致时自动关闭这个 issue。没有这个机器戳，开着的旧 issue 会永久压制新 release 的 issue。
+生成器每天读 `docs/fork/upstream-base.json`：`follow` 为 `false` 时关闭已有 issue 并 no-op；`release` 与最新 tag 一致时也会自动关闭这个 issue。没有这个机器戳，开着的旧 issue 会永久压制新 release 的 issue。
 
 ## 发布标签
 
 `release.yml` 从版本后缀选 npm dist-tag：
 
-- 无后缀，例如 `0.6.0`：发到 `next`，**不移动** `latest`。人工确认后执行：
-  `npm dist-tag add @paipaipai666/dsh-pstack@0.6.0 latest`
+- 无后缀，例如 `0.6.0`：发到 `latest`。
 - `-rc.N`：发到 `rc`。
 - `-alpha.N`：发到 `alpha`。
 

@@ -85,9 +85,9 @@ DSH 分支的完整 workflow 还没有在真实版本升级 PR 上跑过；`dsh-
 
 | 命令 | 退出码 | 关键输出 |
 |---|---|---|
-| `pnpm exec vp test run tests/change-risk.test.ts tests/dsh-review.test.ts tests/gate-surface.test.ts` | 0 | 38 例通过 |
+| `pnpm exec vp test run tests/change-risk.test.ts tests/dsh-review.test.ts tests/gate-surface.test.ts` | 0 | 39 例通过 |
 | 临时 worktree 的 `dsh-review`（fake 0.3.0-rc.2，仅版本文件） | 0 | `patch DSH bump passed the dedicated review` |
-| 临时 worktree 加一个 `src/doctor.ts` 改动 | 0 | `yellow/light: source changed` |
+| 临时 worktree 加一个 `src/doctor.ts` 改动 | 0 | `yellow/deep: source changed` |
 | 再加一个 `scripts/check-comments.mjs` 改动 | 1 | `protected paths: scripts/check-comments.mjs` |
 | 同一 red PR 加 `PR_LABELS=gate-approved` | 0 | `protected paths: ... (gate-approved)` |
 | `pnpm run vps:check` | 0 | 全部门禁通过 |

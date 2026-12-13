@@ -101,11 +101,11 @@ DSH 分支的完整 workflow 还没有在真实版本升级 PR 上跑过；`dsh-
 
 | 命令 | 退出码 | 关键输出 |
 |---|---|---|
-| `go test ./...`（`D:\code\dsh\issue-autosync`） | 0 | 336 passed in 27 packages；含历史 pstack 样本、DSH manifest/workspace/API 漂移、gate 豁免、label 变化后重发 check |
+| `go test ./...`（`D:\code\dsh\issue-autosync`） | 0 | 337 passed in 27 packages；含历史 pstack 样本、DSH manifest/workspace/API 漂移、gate 豁免、label 变化后重发 check |
 | `pnpm exec vp test run tests/dsh-invariants.test.ts` | 0 | 5 例通过（manifest/workspace/API 信号） |
 | `pnpm run vps:check` | 0 | 删除项目内风险脚本/工作流后仍全过 |
 | `pnpm exec vp check` | 0 | 0 errors，7 warnings |
-| worker 部署 | 0 | `issue-autosync 0.7.0`，sha256 `aaefc043...`；`issue-autosync-serve` active，health `ok` |
+| worker 部署 | 0 | `issue-autosync 0.7.0`，sha256 `5a9914c3...`；`issue-autosync-serve` active，health `ok` |
 | `POST /repos/.../check-runs`（worker token） | 403 | token 没有 `checks:write`；改用 `repository_dispatch` |
 | `POST /repos/.../dispatches`（worker token） | 204 | dispatch 权限可用；`.github/workflows/issue-autosync-check.yml` 用 Actions token 创建 check |
 

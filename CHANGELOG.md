@@ -4,14 +4,13 @@
 
 ### Changed
 
-- `Gate surface` 识别 worker 的 DSH 升级 PR（`auto/dsh-*`、`dsh-upgrade-auto`、risk `patch|minor`），对 `package.json`、`pnpm-workspace.yaml`、`docs/fork/dsh-api-surface.json` 自动放行；`scripts/`、`.github/`、`docs/fork/BREAKING-CHECKLIST.md` 等判定面仍要求 `gate-approved`。
-- 新增 `DSH review` workflow 和 `scripts/dsh-review.mjs`：重新计算真实版本差，核对 PR 声明的 risk、pin、API 快照和 diff 范围；minor 额外跑破坏面清单；major 必须带 `gate-approved`。该 job 对所有 PR 运行，非 DSH PR 直接成功，并加入 ruleset 必需检查。
-- CI 的 DSH 安装版本改为 `scripts/dsh-version.mjs` 从 catalog 派生，`check-dsh-pins` 不再读 `.github/workflows`；DSH 升级不再需要改 CI。
+- 风险模型和 `DSH review`/`Gate surface` 判定迁移到 `issue-autosync/internal/risk`；worker 读取 base branch 的 `.github/risk-policy.json`，为所有打开的 PR 发布这两个 check。dsh-pstack 删除 `scripts/change-risk.mjs`、`scripts/dsh-review.mjs`、`scripts/gate-surface.mjs` 和对应 workflow，只保留策略文件与项目信号。
+- 风险策略可配置：路径分类、阈值、受保护路径、`exempt`、`signals` 都在 `.github/risk-policy.json`；项目特有信号是 `scripts/check-dsh-pins.mjs`、`scripts/dsh-invariants.mjs`、`scripts/check-breaking.mjs`，通用 lane 逻辑不再复制到每个项目。
+- DSH patch/minor 的版本文件由 `exempt` 放行，`DSH review` 会跑 pin/manifest/workspace/API 漂移信号；major、受保护路径、unknown 元数据进入 red，需要 `gate-approved`。alpha/pin/不变式失败是 fatal，加标签也不放行。
+- CI 的 DSH 安装版本由 `scripts/dsh-version.mjs` 从 catalog 派生，`check-dsh-pins` 不再读 `.github/workflows`；DSH 升级不再需要改 CI。
 - `check-dsh-upstream` 对 patch 和 minor 都添加 `automerge`；worker 的 `max_risk` 升到 `minor`。major 仍不进入合并管线。
-- 新增 `scripts/change-risk.mjs`：版本差只当先验，最终按 diff 范围、vendored/手写代码、API 导出、preset、测试和受保护路径分成 green/yellow/red 三车道；`DSH review` 用该模型决定是否需要 `gate-approved`。
-- `DSH review` 的 minor 源码/API 变化进入 deep yellow，而不是直接放行；major/alpha/受保护路径/unknown 元数据进入 red。
 - 用 11 个历史 `auto/pstack-*` PR 校准：全部是 patch，但新模型分为 7 green、2 yellow（含一次 11k 行 vendored 子系统）、2 red（都改动了 `scripts/`/`vite.config.ts` 等判定面）。
-- `docs/fork/GATES.md` 增加风险分级表、车道阈值和历史数据。
+- `docs/fork/GATES.md` 增加风险分级表、车道阈值、worker check 边界和历史数据。
 
 ## 0.6.0
 

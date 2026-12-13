@@ -41,7 +41,7 @@ release. Add a tool name to select part of the graph. For example, run
 ## Change scope and evidence
 
 - 改动只覆盖任务目标与失败根因；不顺手重构、不合并模块、不改无关文件。需要扩大范围时先提出，由维护者决定。
-- 不放宽、跳过或删除判定这次改动的检查（`scripts/check-*.mjs`、`scripts/gate-surface.mjs`、`.github/workflows/**`、`vite.config.ts` 里的门禁任务）。确需修改时在 PR 正文逐项列出，由维护者加 `gate-approved`。
+- 不放宽、跳过或删除判定这次改动的检查（`scripts/check-*.mjs`、`.github/risk-policy.json`、`.github/workflows/**`、`vite.config.ts` 里的门禁任务）。确需修改时在 PR 正文逐项列出，由维护者加 `gate-approved`。
 - 完成的标准是命令的输出：按 `docs/fork/VERIFY.md` 记录命令、退出码与真实输出，不接受「应该通过」。
 
 审查规则见 `REVIEW.md`，上游 release 的政策见 `docs/fork/RELEASE.md`。

@@ -30,8 +30,8 @@
 - `docs/fork/upstream-base.json` 的 `release` 必须等于本次目标 tag；pstack 与 dsh 的版本以 `package.json`、`pnpm-workspace.yaml` 的实际 pin 为准，不写进这份戳。
 - DSH 基线只跟 **rc**：`engines.dsh`、catalog、`port/audit.lock.json` 里出现 alpha 版本就是 Important。
 - 上游 `engines.node` 高于 CI 的 Node pin 时，PR 必须显式列出这一处 CI 改动；`scripts/**`、`.github/**` 受 `gate-approved` 保护，merge 时由人加标签。
-- DSH patch/minor 的 `package.json`、`pnpm-workspace.yaml`、`docs/fork/dsh-api-surface.json` 由 `DSH review` 复核，`Gate surface` 自动放行；任何 `scripts/**`、`.github/**` 或 `docs/fork/BREAKING-CHECKLIST.md` 改动仍然需要人加 `gate-approved`。
-- `DSH review` 对 minor 还会跑破坏面清单；major 必须带 `gate-approved`，且不会进入 automerge。
+- `Gate surface` 和 `DSH review` 现在由 issue-autosync worker 读取 `.github/risk-policy.json` 后发布；dsh-pstack 不再保存风险模型代码。DSH patch/minor 的 `package.json`、`pnpm-workspace.yaml`、`docs/fork/dsh-api-surface.json` 由策略的 `exempt` 放行，`DSH review` 会跑 `check-dsh-pins`、`dsh-invariants` 和 minor 的破坏面清单。
+- Red 车道（major、受保护路径、unknown 元数据、安全面）需要 `gate-approved`；fatal（pin/不变式/alpha）即使有标签也不放行。major 不会进入 automerge。
 - 若上游改掉了目录结构或生成器，审查重点是「fork 侧的私有增量（`runtime/`、`src/` 里的 fork 工具、`scripts/` 门禁）有没有在新的结构上被重新接上」，而不是上游自身的改动。
 
 ## 输出格式

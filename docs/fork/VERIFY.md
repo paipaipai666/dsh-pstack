@@ -67,7 +67,9 @@ vp run ui:auto-preset -- '<token URL>'
 
 未在本机验证：Electron / Desktop 界面与真实模型会话（见上表）。合并前按仓库要求在 Windows 上补跑 `test:desktop` 与 `ui:auto-preset`。
 
-## 本轮记录（2026-12-13，DSH patch/minor 自动审查）
+> 下面两节是 2026-12-13 白天的实现记录。当天晚些时候风险模型和 DSH review 已迁到 `issue-autosync`；保留这些命令和结果作为历史证据，当前入口见文末。
+
+## 历史记录（2026-12-13，DSH patch/minor 自动审查）
 
 | 命令 | 退出码 | 关键输出 |
 |---|---|---|
@@ -94,3 +96,17 @@ DSH 分支的完整 workflow 还没有在真实版本升级 PR 上跑过；`dsh-
 | `pnpm exec vp check` | 0 | 0 errors，8 warnings |
 
 历史 `auto/pstack-*` 数据（11 个 PR，全部是 patch）：7 Green、2 Yellow（#8、#23）、2 Red（#6、#10）。#23 是 11,283 行 vendored 代码、85 个文件，版本仍是 patch；#26 是 133 行 vendored、2 个文件，版本也是 patch。版本号无法区分这两者，新模型可以。DSH `0.2.2-rc.5 → 0.3.0-rc.1` 样本去掉同提交的 gate/pull 变更后为 45 行手写、2 个 `src/` 文件、26 个导出删除、preset 变化，判为 Yellow deep。
+
+## 当前（2026-12-13，迁移到 issue-autosync）
+
+| 命令 | 退出码 | 关键输出 |
+|---|---|---|
+| `go test ./...`（`D:\code\dsh\issue-autosync`） | 0 | 336 passed in 27 packages；含历史 pstack 样本、DSH manifest/workspace/API 漂移、gate 豁免、label 变化后重发 check |
+| `pnpm exec vp test run tests/dsh-invariants.test.ts` | 0 | 5 例通过（manifest/workspace/API 信号） |
+| `pnpm run vps:check` | 0 | 删除项目内风险脚本/工作流后仍全过 |
+| `pnpm exec vp check` | 0 | 0 errors，7 warnings |
+| worker 部署 | 0 | `issue-autosync 0.7.0`，sha256 `aaefc043...`；`issue-autosync-serve` active，health `ok` |
+| `POST /repos/.../check-runs`（worker token） | 403 | token 没有 `checks:write`；改用 `repository_dispatch` |
+| `POST /repos/.../dispatches`（worker token） | 204 | dispatch 权限可用；`.github/workflows/issue-autosync-check.yml` 用 Actions token 创建 check |
+
+当前拆分：通用引擎在 `issue-autosync/internal/risk`；dsh-pstack 只保留 `.github/risk-policy.json`、`scripts/dsh-invariants.mjs` 和已有信号命令（`check-dsh-pins`、`check-breaking`）。历史数据仍见上一节：11 个 auto PR 全部 patch，但新模型分为 7 Green、2 Yellow、2 Red。

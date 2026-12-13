@@ -46,10 +46,10 @@
     "history": "审计锁与上游 commit 脱节时，68 项能力审计会对着旧代码下结论"
   },
   {
-    "id": "gate-surface-touch",
-    "trigger": ["scripts/**", ".github/**", "package.json", "pnpm-workspace.yaml", "vite.config.ts", "model/**"],
-    "check": "PR 必须带维护者打的 `gate-approved` 标签；同时确认新逻辑本身有测试，而不是把检查改松",
-    "history": "第二个真实翻车点：自动化 PR 可以改 `check-comments.mjs` 让自己变绿"
+    "id": "risk-policy-touch",
+    "trigger": ["scripts/**", ".github/risk-policy.json", ".github/workflows/**", "package.json", "pnpm-workspace.yaml", "vite.config.ts", "model/**"],
+    "check": "PR 必须带维护者打的 `gate-approved` 标签；`.github/risk-policy.json` 由 base branch 读取，不能由 PR 自改；信号脚本必须有测试，而不是把检查改松",
+    "history": "第二个真实翻车点：自动化 PR 可以改 `check-comments.mjs` 让自己变绿；门禁面现在包含策略文件本身"
   },
   {
     "id": "release-pipeline",

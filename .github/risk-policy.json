@@ -1,0 +1,200 @@
+{
+  "checks": {
+    "gate": "Gate surface",
+    "risk": "DSH review"
+  },
+  "approval_label": "gate-approved",
+  "default": {
+    "paths": {
+      "protected": [
+        "scripts/**",
+        ".github/**",
+        "vite.config.ts",
+        "port/generate.mjs",
+        "port/scan.mjs",
+        "model/**",
+        "docs/fork/BREAKING-CHECKLIST.md",
+        "docs/fork/GATES.md",
+        "docs/fork/RELEASE.md",
+        "docs/decisions/**",
+        "REVIEW.md",
+        "AGENTS.md",
+        "package.json",
+        "pnpm-workspace.yaml"
+      ],
+      "allowed": ["**"]
+    }
+  },
+  "policies": {
+    "dsh-upgrade-auto": {
+      "profile": "dsh-upgrade-auto",
+      "branch_prefix": "auto/dsh-",
+      "paths": {
+        "docs": ["docs/**", "**/*.md", "port/dsh.md", "port/dsh.zh.md"],
+        "meta": [
+          "package.json",
+          "pnpm-workspace.yaml",
+          "pnpm-lock.yaml",
+          "docs/fork/dsh-api-surface.json",
+          "tests/fixtures/**",
+          "port/audit.lock.json",
+          "port/audit.md",
+          "upstream/**"
+        ],
+        "tests": ["tests/**"],
+        "allowed": [
+          "src/**",
+          "tests/**",
+          "runtime/**",
+          "cordis.patch.yml",
+          "docs/**",
+          "package.json",
+          "pnpm-workspace.yaml",
+          "pnpm-lock.yaml",
+          "port/audit.lock.json",
+          "port/audit.md",
+          "README.md",
+          "README.zh.md",
+          "FORK.md",
+          "CHANGELOG.md"
+        ],
+        "protected": [
+          "scripts/**",
+          ".github/**",
+          "vite.config.ts",
+          "port/generate.mjs",
+          "port/scan.mjs",
+          "model/**",
+          "docs/fork/BREAKING-CHECKLIST.md",
+          "docs/fork/GATES.md",
+          "docs/fork/RELEASE.md",
+          "docs/decisions/**",
+          "REVIEW.md",
+          "AGENTS.md",
+          "package.json",
+          "pnpm-workspace.yaml",
+          "docs/fork/dsh-api-surface.json"
+        ],
+        "forbidden": [
+          "pstack/**",
+          "upstream/**",
+          "skills/**",
+          "locale/**",
+          "assets/**",
+          "port/patches/**",
+          "port/overrides/**"
+        ],
+        "security": ["src/auth/**", "src/security/**", "src/sandbox/**", "model/**"]
+      },
+      "thresholds": {
+        "green": {
+          "hand_loc": 300,
+          "hand_files": 10,
+          "dirs": 3,
+          "vendor_loc": 500,
+          "vendor_files": 20
+        },
+        "deep": {
+          "hand_loc": 1000,
+          "hand_files": 20,
+          "dirs": 6,
+          "vendor_loc": 2000,
+          "vendor_files": 50
+        }
+      },
+      "signals": [
+        {
+          "name": "pins",
+          "command": "node scripts/check-dsh-pins.mjs",
+          "failure": "fatal"
+        },
+        {
+          "name": "invariants",
+          "command": "node scripts/dsh-invariants.mjs --base {base} --head {head}",
+          "failure": "fatal",
+          "output": "json"
+        },
+        {
+          "name": "breaking",
+          "command": "node scripts/check-breaking.mjs --base {base}",
+          "failure": "deep",
+          "when": "minor"
+        }
+      ],
+      "exempt": {
+        "profiles": ["dsh-upgrade-auto"],
+        "risk": ["patch", "minor"],
+        "paths": ["package.json", "pnpm-workspace.yaml", "docs/fork/dsh-api-surface.json"]
+      }
+    },
+    "pstack-sync": {
+      "profile": "pstack-sync",
+      "branch_prefix": "auto/pstack-",
+      "paths": {
+        "vendor": ["pstack/**"],
+        "docs": ["docs/**", "**/*.md", "port/audit.md", "port/dsh.md", "port/dsh.zh.md"],
+        "meta": [
+          "package.json",
+          "pnpm-workspace.yaml",
+          "pnpm-lock.yaml",
+          "port/audit.lock.json",
+          "tests/fixtures/**",
+          "upstream/**"
+        ],
+        "tests": ["tests/**"],
+        "allowed": [
+          "src/**",
+          "port/**",
+          "runtime/**",
+          "cordis.patch.yml",
+          "docs/**",
+          "package.json",
+          "pnpm-workspace.yaml",
+          "pnpm-lock.yaml",
+          "README.md",
+          "README.zh.md",
+          "FORK.md",
+          "CHANGELOG.md"
+        ],
+        "protected": [
+          "scripts/**",
+          ".github/**",
+          "vite.config.ts",
+          "port/generate.mjs",
+          "port/scan.mjs",
+          "model/**",
+          "docs/fork/BREAKING-CHECKLIST.md",
+          "docs/fork/GATES.md",
+          "docs/fork/RELEASE.md",
+          "docs/decisions/**",
+          "REVIEW.md",
+          "AGENTS.md"
+        ],
+        "security": ["src/auth/**", "src/security/**", "model/**"]
+      },
+      "thresholds": {
+        "green": {
+          "hand_loc": 300,
+          "hand_files": 10,
+          "dirs": 3,
+          "vendor_loc": 500,
+          "vendor_files": 20
+        },
+        "deep": {
+          "hand_loc": 1000,
+          "hand_files": 20,
+          "dirs": 6,
+          "vendor_loc": 2000,
+          "vendor_files": 50
+        }
+      },
+      "signals": [
+        {
+          "name": "dsh-pins",
+          "command": "node scripts/check-dsh-pins.mjs",
+          "failure": "fatal"
+        }
+      ]
+    }
+  }
+}

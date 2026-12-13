@@ -27,6 +27,14 @@ minimumReleaseAgeExclude:
 ${extra}`;
 
 describe("DSH invariants", () => {
+  it("does not flag unchanged non-DSH dependency or engine values", () => {
+    const before = manifest({
+      engines: { node: ">=24.22.3", dsh: ">=0.3.0-rc.1", pnpm: "10" },
+      devDependencies: { react: "18.2.0" },
+    });
+    expect(manifestBeyondDsh(before, before)).toEqual([]);
+  });
+
   it("allows the version, engine, devEngine, and DSH dependency changes", () => {
     expect(
       manifestBeyondDsh(

@@ -31,13 +31,24 @@ export function manifestBeyondDsh(before, after) {
         ...Object.keys(a.engines ?? {}),
         ...Object.keys(b.engines ?? {}),
       ])) {
-        if (engine !== "dsh" && engine !== "node") out.push(`engines.${engine}`);
+        if (
+          engine !== "dsh" &&
+          engine !== "node" &&
+          JSON.stringify(a.engines?.[engine]) !== JSON.stringify(b.engines?.[engine])
+        ) {
+          out.push(`engines.${engine}`);
+        }
       }
       continue;
     }
     if (key === "dependencies" || key === "devDependencies" || key === "peerDependencies") {
       for (const dep of new Set([...Object.keys(a[key] ?? {}), ...Object.keys(b[key] ?? {})])) {
-        if (!/^@(deepseek-ai|paipaipai666)\//.test(dep)) out.push(`${key}.${dep}`);
+        if (
+          !/^@(deepseek-ai|paipaipai666)\//.test(dep) &&
+          JSON.stringify(a[key]?.[dep]) !== JSON.stringify(b[key]?.[dep])
+        ) {
+          out.push(`${key}.${dep}`);
+        }
       }
       continue;
     }

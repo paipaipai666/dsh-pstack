@@ -111,7 +111,7 @@ DSH 分支的完整 workflow 还没有在真实版本升级 PR 上跑过；`dsh-
 
 当前拆分：通用引擎在 `issue-autosync/internal/risk`；dsh-pstack 只保留 `.github/risk-policy.json`、`scripts/dsh-invariants.mjs` 和已有信号命令（`check-dsh-pins`、`check-breaking`）。
 
-dsh-pstack 已 push；`issue-autosync` 源码仍在本地 commit（`b612157`），VPS 二进制已部署 `248c653b...`。`issue-autosync-check.yml` 随 dsh-pstack push 生效，首次真实 smoke 见下。
+dsh-pstack 和 `issue-autosync` 均已 push（后者到 `b612157`），VPS 二进制已部署 `248c653b...`。`issue-autosync-check.yml` 随 dsh-pstack push 生效，首次真实 smoke 见下。
 
 ### Worker 发布 check 的 smoke（PR #38）
 

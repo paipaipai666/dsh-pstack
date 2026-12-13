@@ -123,7 +123,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CURRENT: ${{ steps.pstack.outputs.current }}
         run: |
-          numbers="$(gh issue list --state open --label pstack-update --json number --jq '.[].number')"
+          numbers="$(gh issue list --state open --search 'Upstream pstack in:title' --json number --jq '.[].number')"
           for number in $numbers; do
             gh issue comment "$number" --body "Local pstack is now \`${CURRENT}\`; this sync issue is no longer needed."
             gh issue close "$number"

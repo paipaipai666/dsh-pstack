@@ -95,7 +95,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          numbers="$(gh issue list --state open --label dsh-upgrade --json number --jq ".[].number")"
+          numbers="$(gh issue list --state open --search "Upstream DSH in:title" --json number --jq ".[].number")"
           for number in $numbers; do
             gh issue comment "$number" --body "The pinned DSH version is now current; this sync issue is no longer needed."
             gh issue close "$number"

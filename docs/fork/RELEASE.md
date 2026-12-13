@@ -44,6 +44,8 @@ node scripts/release-gate.mjs --target v0.6.0-rc.2 --json
 
 issue 标题固定为 `Upstream release: <tag>`。目标变了（例如先 `rc.1` 后 `rc.2`）时**原地刷新**同一个 issue 的标题、正文、标签，并评论一句目标变更，不新开一条。
 
+每次重判都会重写正文并清掉 `auto-sync-done`、`auto-sync-failed`、`needs-human`，所以一次失败或完成之后，下一个目标会被重新认领；`auto-sync-running` 期间不改写任务，等它结束后的下一轮再说。三个 sync workflow 的关闭步骤都按标题前缀找 issue，不依赖 worker 可能改掉的标签：失败过一轮后 `dsh-upgrade`、`pstack-update` 可能已经不在了，标签条件会让旧 issue 永久占位。
+
 ## 一次 release 怎么跑
 
 1. 生成器解析上游最新 release，调 gate，决定 create / update / close。

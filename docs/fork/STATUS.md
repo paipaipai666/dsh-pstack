@@ -165,3 +165,5 @@ Both skills were exercised from a fresh session in the packaged app, not only fr
   playground case definitions, the runtime scripts on both platforms, and the real HTTP remote
   worker. A session that proves `/poteto-mode` end to end still needs `DEEPSEEK_API_KEY` or the
   Desktop app; `vp run cases` is the manual entry point.
+
+Wiring test for the DSH review required check.

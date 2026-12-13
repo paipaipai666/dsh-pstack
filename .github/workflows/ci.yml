@@ -128,6 +128,8 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GATE_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          GATE_BRANCH: ${{ github.head_ref }}
+          GATE_BODY: ${{ github.event.pull_request.body }}
         run: |
           GATE_FILES="$(git diff --name-only "$BASE_SHA" HEAD)" node scripts/gate-surface.mjs
 
@@ -155,7 +157,7 @@ jobs:
           node-version: 24.22.3
 
       - name: Install DSH CLI
-        run: pnpm add -g @deepseek-ai/dsh@0.3.0-rc.1
+        run: pnpm add -g "@deepseek-ai/dsh@$(node scripts/dsh-version.mjs)"
 
       - name: Install fork into isolated DSH_HOME
         env:

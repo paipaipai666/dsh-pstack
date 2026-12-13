@@ -2,9 +2,12 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   APPROVAL_LABEL,
+  DSH_BUMP_FILES,
   decide,
+  isDshBump,
   isProtectedPath,
   manifestBeyondVersion,
+  parsePRMetadata,
   protectedChanges,
 } from "../scripts/gate-surface.mjs";
 
@@ -70,6 +73,46 @@ describe("gate surface", () => {
 
   it("does not accept an unrelated label as approval", () => {
     expect(decide([".github/workflows/ci.yml"], ["gate-approve", "approved"]).ok).toBe(false);
+  });
+});
+
+describe("a DSH patch or minor bump owns its version files", () => {
+  const body = `Automated task for issue #42.
+
+<!-- dsh-pr {"issue":42,"profile":"dsh-upgrade-auto","branch":"auto/dsh-42","risk":"minor","channel":"rc","previousChannel":"rc"} -->`;
+
+  it("reads the worker metadata", () => {
+    expect(parsePRMetadata(body)?.profile).toBe("dsh-upgrade-auto");
+    expect(parsePRMetadata("no metadata")).toBeNull();
+  });
+
+  it("recognises only patch and minor DSH bumps", () => {
+    expect(isDshBump("auto/dsh-42", body)).toBe(true);
+    expect(isDshBump("auto/dsh-42", body.replace('"risk":"minor"', '"risk":"patch"'))).toBe(true);
+    expect(isDshBump("auto/dsh-42", body.replace('"risk":"minor"', '"risk":"major"'))).toBe(false);
+    expect(isDshBump("auto/fix-42", body)).toBe(false);
+  });
+
+  it("lets the DSH review job own the version files", () => {
+    const files = ["package.json", "pnpm-workspace.yaml", "docs/fork/dsh-api-surface.json"];
+    expect([...DSH_BUMP_FILES]).toEqual(files);
+    const verdict = decide(files, [], { dshBump: true });
+    expect(verdict.ok).toBe(true);
+    expect(verdict.reason).toContain("DSH review");
+  });
+
+  it("still blocks a DSH bump that edits a check", () => {
+    const verdict = decide(["pnpm-workspace.yaml", "scripts/check-comments.mjs"], [], {
+      dshBump: true,
+    });
+    expect(verdict.ok).toBe(false);
+    expect(verdict.reason).toContain(APPROVAL_LABEL);
+  });
+
+  it("accepts a human approval on a DSH bump", () => {
+    expect(decide(["scripts/check-comments.mjs"], [APPROVAL_LABEL], { dshBump: true }).ok).toBe(
+      true,
+    );
   });
 });
 

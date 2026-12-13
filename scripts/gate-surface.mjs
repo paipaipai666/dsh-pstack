@@ -18,6 +18,31 @@ export const PROTECTED_PATTERNS = [
 
 export const APPROVAL_LABEL = "gate-approved";
 
+export const DSH_BUMP_FILES = new Set([
+  "package.json",
+  "pnpm-workspace.yaml",
+  "docs/fork/dsh-api-surface.json",
+]);
+
+const PR_METADATA = /<!--\s*dsh-pr\s+(\{.*?\})\s*-->/s;
+
+export function parsePRMetadata(body) {
+  const match = PR_METADATA.exec(String(body ?? ""));
+  if (match === null) return null;
+  try {
+    return JSON.parse(match[1]);
+  } catch {
+    return null;
+  }
+}
+
+export function isDshBump(branch, body) {
+  const meta = parsePRMetadata(body);
+  if (meta === null || meta.profile !== "dsh-upgrade-auto") return false;
+  if (!String(branch ?? "").startsWith("auto/dsh-")) return false;
+  return meta.risk === "patch" || meta.risk === "minor";
+}
+
 export function isProtectedPath(path) {
   const cleaned = String(path ?? "")
     .trim()
@@ -74,6 +99,16 @@ export function decide(files, labels, options = {}) {
       reason: `protected files changed with gate-approved: ${changed.join(", ")}`,
     };
   }
+  if (options.dshBump === true) {
+    const outside = changed.filter((file) => !DSH_BUMP_FILES.has(file));
+    if (outside.length === 0) {
+      return {
+        ok: true,
+        changed,
+        reason: `automated DSH patch/minor bump; the DSH review job owns ${changed.join(", ")}`,
+      };
+    }
+  }
   return {
     ok: false,
     changed,
@@ -112,6 +147,7 @@ function main() {
   }
   const verdict = decide(files, labels, {
     versionOnlyManifest: versionOnlyManifest(files, process.env.BASE_SHA),
+    dshBump: isDshBump(process.env.GATE_BRANCH, process.env.GATE_BODY),
   });
   if (verdict.ok) {
     console.log(`gate surface: ${verdict.reason}`);

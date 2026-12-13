@@ -15,7 +15,7 @@
 ## Verified on 2026-12-13
 
 - `@deepseek-ai/dsh` `0.3.0-rc.1` is the newest rc (`next`); `latest` is still `0.2.2-rc.5`.
-  The catalog, CI install, audit baseline, and `engines.dsh` all name `0.3.0-rc.1`.
+  The catalog, audit baseline, and `engines.dsh` all name `0.3.0-rc.1`; CI derives its install version from the catalog via `scripts/dsh-version.mjs`.
 - The only host contract this plugin uses that moved is the tool registry: `ToolRegistry`
   and `ToolsService` replaced `schemas(scope?)` with `getAll(scope?)`, returning
   `ToolDefinition[]`. `src/host-contract.ts` and `src/doctor.ts` were migrated; every other

@@ -34,6 +34,12 @@ export function riskOf(current, target) {
   return "patch";
 }
 
+export function automergeEligible(risk, channel, previousChannel) {
+  return (
+    (risk === "patch" || risk === "minor") && channel === previousChannel && channel !== "alpha"
+  );
+}
+
 export function selectTarget(current, versions) {
   const currentChannel = channelOf(current);
   const candidates = versions.filter((version) => {
@@ -62,6 +68,8 @@ function renderBody(current, target) {
 
 The DSH baseline follows the rc channel only. An alpha pin is a failure, not a shortcut.
 The worker runs the DSH upgrade profile and opens a draft pull request.
+CI installs the catalog version through \`scripts/dsh-version.mjs\`; do not edit \`.github/workflows\`.
+Patch and minor bumps pass the dedicated \`DSH review\` job. Only a major bump needs \`gate-approved\`.
 
 <!-- dsh-task {"current":"${current}","latest":"${target}","channel":"${channel}","previous_channel":"${previousChannel}"} -->
 `;
@@ -93,8 +101,7 @@ async function main(argv) {
   const risk = target === null ? "" : riskOf(current, target);
   const channel = target === null ? "" : channelOf(target);
   const previousChannel = channelOf(current);
-  const automerge =
-    target !== null && risk === "patch" && channel === previousChannel && channel !== "alpha";
+  const automerge = target !== null && automergeEligible(risk, channel, previousChannel);
   if (bodyFile && target !== null) writeFileSync(bodyFile, renderBody(current, target));
   const result = {
     current,

@@ -1,0 +1,59 @@
+name: DSH review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: dsh-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: DSH review
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_BRANCH: ${{ github.head_ref }}
+      PR_BODY: ${{ github.event.pull_request.body }}
+      PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Classify the pull request
+        id: classify
+        run: node scripts/dsh-review.mjs --classify
+
+      - name: Setup pnpm
+        if: steps.classify.outputs.dsh == 'true'
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          version: 12.15.0
+
+      - name: Setup Node
+        if: steps.classify.outputs.dsh == 'true'
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.22.3
+
+      - name: Install dependencies
+        if: steps.classify.outputs.dsh == 'true'
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Review the DSH bump
+        if: steps.classify.outputs.dsh == 'true'
+        run: node scripts/dsh-review.mjs
+
+      - name: Note a non-DSH pull request
+        if: steps.classify.outputs.dsh != 'true'
+        run: echo "not a DSH upgrade; the dedicated review does not apply"

@@ -4,7 +4,6 @@ import {
   checkPins,
   parseAuditBaseline,
   parseCatalogVersion,
-  parseCIInstallVersion,
   parseEnginesFloor,
 } from "../scripts/check-dsh-pins.mjs";
 
@@ -32,10 +31,7 @@ describe("dsh pins", () => {
     expect(() => parseCatalogVersion(mixed)).toThrow(/one version/i);
   });
 
-  it("reads the version CI installs and the audit baseline", () => {
-    expect(parseCIInstallVersion('run: npm install -g "@deepseek-ai/dsh@0.2.2-rc.5"')).toBe(
-      "0.2.2-rc.5",
-    );
+  it("reads the audit baseline", () => {
     expect(parseAuditBaseline(lock)).toBe("0.2.2-rc.5");
   });
 
@@ -46,7 +42,6 @@ describe("dsh pins", () => {
   it("accepts pins that agree", () => {
     const verdict = checkPins({
       catalog: "0.2.2-rc.5",
-      ci: "0.2.2-rc.5",
       audit: "0.2.2-rc.5",
       auditDoc: "基线 `dsh-0.2.2-rc.5`",
       engines: "0.2.2-rc.2",
@@ -58,20 +53,18 @@ describe("dsh pins", () => {
   it("names the files that disagree", () => {
     const verdict = checkPins({
       catalog: "0.2.2-rc.5",
-      ci: "0.2.2-rc.3",
-      audit: "0.2.2-rc.5",
+      audit: "0.2.2-rc.3",
       auditDoc: "基线 `dsh-0.2.2-rc.5`",
       engines: "0.2.2-rc.2",
     });
     expect(verdict.ok).toBe(false);
-    expect(verdict.problems.join("\n")).toContain(".github/workflows/ci.yml");
+    expect(verdict.problems.join("\n")).toContain("port/audit.lock.json");
     expect(verdict.problems.join("\n")).toContain("0.2.2-rc.3");
   });
 
   it("flags an engine floor above what we build against", () => {
     const verdict = checkPins({
       catalog: "0.2.2-rc.5",
-      ci: "0.2.2-rc.5",
       audit: "0.2.2-rc.5",
       auditDoc: "基线 `dsh-0.2.2-rc.5`",
       engines: "0.2.3-rc.1",

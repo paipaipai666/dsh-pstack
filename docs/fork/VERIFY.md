@@ -66,3 +66,17 @@ vp run ui:auto-preset -- '<token URL>'
 | `npm view @paipaipai666/dsh-pstack version dist-tags --json` | 0 | `latest: 0.6.0`；`@…@0.6.0` 的 tarball 可解析 |
 
 未在本机验证：Electron / Desktop 界面与真实模型会话（见上表）。合并前按仓库要求在 Windows 上补跑 `test:desktop` 与 `ui:auto-preset`。
+
+## 本轮记录（2026-12-13，DSH patch/minor 自动审查）
+
+| 命令 | 退出码 | 关键输出 |
+|---|---|---|
+| `TEMP=.tmp TMP=.tmp pnpm run vps:check` | 0 | typecheck、build、测试、runtime、generate、lock、shipped、compatibility、skills-lock、dsh pins、API surface 全过；`dsh pins: catalog, audit baseline, and engine floor agree` |
+| `TEMP=.tmp TMP=.tmp pnpm exec vp check` | 0 | `Found 0 errors and 7 warnings in 187 files` |
+| `node scripts/dsh-review.mjs --classify`（DSH 元数据 / 非 DSH） | 0 | `dsh=true` / `dsh=false` |
+| PR #37（临时） | 0 | `DSH review` pass 5s、`Gate surface` pass、`Check (Linux)` pass、`Check (Windows smoke)` pass；PR 已关闭 |
+| ruleset `27968635` | 0 | required checks 更新为 `Check (Linux)`、`Gate surface`、`DSH review` |
+| `go test ./...`（`D:\code\dsh\issue-autosync`） | 0 | 322 passed in 26 packages |
+| VPS worker | 0 | `issue-autosync 0.7.0`，sha256 `376998...`；`max_risk: minor`；`issue-autosync-serve` active，health `ok` |
+
+DSH 分支的完整 workflow 还没有在真实版本升级 PR 上跑过；`dsh-review` 的纯逻辑由 `tests/dsh-review.test.ts` 覆盖，`check-dsh-pins` 和 `dsh-api-surface --check` 是独立门禁。下一次真实 DSH 升级会作为第一次端到端验证。

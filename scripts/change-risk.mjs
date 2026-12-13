@@ -127,9 +127,10 @@ export function fileAllowed(file) {
   )
     return true;
   if (cleaned === "port/audit.lock.json" || cleaned === "port/audit.md") return true;
+  if (cleaned === "port/dsh.md" || cleaned === "port/dsh.zh.md") return true;
   if (cleaned.startsWith("src/") || cleaned.startsWith("tests/") || cleaned.startsWith("runtime/"))
     return true;
-  if (cleaned.startsWith("docs/") || cleaned.startsWith("port/")) return true;
+  if (cleaned.startsWith("docs/")) return true;
   return false;
 }
 
@@ -264,6 +265,10 @@ export function assessChange(input) {
     hardStops.push(`protected paths: ${stats.protectedFiles.join(", ")}`);
   if (stats.securityFiles.length)
     hardStops.push(`security surface: ${stats.securityFiles.join(", ")}`);
+  if (kind === "dsh") {
+    const outside = scopeProblems(files);
+    if (outside.length) hardStops.push(`files outside a DSH bump: ${outside.join(", ")}`);
+  }
   if (manifestProblems.length)
     hardStops.push(
       `package.json beyond ${kind === "dsh" ? "DSH" : "version"}: ${manifestProblems.join(", ")}`,

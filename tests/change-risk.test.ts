@@ -167,8 +167,15 @@ describe("change risk", () => {
     expect(fileAllowed("src/a.ts")).toBe(true);
     expect(fileAllowed("scripts/dsh-review.mjs")).toBe(false);
     expect(fileAllowed("docs/fork/BREAKING-CHECKLIST.md")).toBe(false);
+    expect(fileAllowed("pstack/skills/a.md")).toBe(false);
     expect(scopeProblems(["src/a.ts", ".github/workflows/ci.yml"])).toEqual([
       ".github/workflows/ci.yml",
     ]);
+  });
+
+  it("rejects a pstack file inside a DSH bump", () => {
+    const result = assessChange({ ...dsh, files: [file("pstack/skills/a.md", 1)] });
+    expect(result.lane).toBe("red");
+    expect(result.hardStops.join(" ")).toContain("pstack/skills/a.md");
   });
 });

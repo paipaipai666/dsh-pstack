@@ -35,7 +35,7 @@ CI 的 DSH 安装版本也从 `.github/workflows/ci.yml` 移到了 `scripts/dsh-
 
 ## 风险分级与合并
 
-`issue-autosync` 的 `version.Delta` 只看版本 core 的 major/minor：
+版本差只当 **先验**，最终的 `DSH review` 车道由 diff、API、测试和历史共同决定。`issue-autosync` 的 `version.Delta` 仍然计算：
 
 - major 不同 → `major`
 - major 相同、minor 不同 → `minor`
@@ -43,7 +43,7 @@ CI 的 DSH 安装版本也从 `.github/workflows/ci.yml` 移到了 `scripts/dsh-
 
 `risk:` 标签只能把等级抬高，不能降低。典型例子：
 
-| 变化 | 等级 |
+| 变化 | 先验 |
 | --- | --- |
 | `0.3.0-rc.1` → `0.3.0-rc.2` | patch |
 | `0.3.0-rc.1` → `0.3.1` | patch |
@@ -51,15 +51,39 @@ CI 的 DSH 安装版本也从 `.github/workflows/ci.yml` 移到了 `scripts/dsh-
 | `0.3.0-rc.1` → `0.4.0-rc.1` | minor |
 | `0.4.0` → `1.0.0` | major |
 
-合并策略：PR 必须带 `automerge`（worker 从 issue 复制）、worker 自己创建、base 正确、risk ≤ `minor`、channel 为 `stable`/`rc` 且没有 channel 切换、检查全绿、没有 changes requested、可合并；merge reviewer 审完当前 head 后 squash。`Gate surface` 和 `DSH review` 仍是必需检查。
+`scripts/change-risk.mjs` 把先验和范围信号合成三条车道：
+
+| 车道 | 条件 | 处理 |
+| --- | --- | --- |
+| Green | 先验 patch/minor；手写代码 ≤ 300 LOC、≤ 10 文件、≤ 3 个目录；vendored 代码 ≤ 500 LOC、≤ 20 文件；没有 `src/`、preset、测试删除、API 导出删除 | 自动合并 |
+| Yellow | 没有硬停止，但超出 Green 包络，或有 `src/`、preset、API 导出增删 | `DSH review` 深度审查后自动合并 |
+| Red | major/alpha、channel 切换、受保护路径、`package.json`/workspace 越界、安全面、unknown 元数据 | 人工 `gate-approved`；alpha 和检查失败即使加标签也不放行 |
+
+Yellow 再分 light/deep：vendored > 2000 LOC 或 > 50 文件、手写 > 1000 LOC 或 > 20 文件、> 6 个目录、preset 变化、删除导出、minor 带源码改动，都会进入 deep。deep 不是人工，只是要求独立 reviewer 和更完整的证据。
+
+合并策略：PR 必须带 `automerge`（worker 从 issue 复制）、worker 自己创建、base 正确、version 先验 ≤ `minor`、channel 为 `stable`/`rc` 且没有 channel 切换、检查全绿、没有 changes requested、可合并；merge reviewer 审完当前 head 后 squash。`Gate surface` 和 `DSH review` 仍是必需检查。
 
 DSH 的默认路径因此是：
 
-- patch：`Gate surface` 自动放行三个版本文件，`DSH review` 通过，`automerge` 标签来自 `dsh-sync`，可以自动合并。
-- minor：同上，但 `DSH review` 额外跑破坏面清单；`automerge` 也由 `dsh-sync` 添加，风险上限已经放到 minor。
-- major：`Gate surface` 和 `DSH review` 都要求人工 `gate-approved`，且 `automerge` 不添加；合并和发布由人完成。
+- Green：`Gate surface` 自动放行三个版本文件，`DSH review` 通过，`automerge` 标签来自 `dsh-sync`，可以自动合并。
+- Yellow：同上，但 `DSH review` 使用 diff/API 信号并要求 deep review；仍然自动合并。
+- Red：`Gate surface` 和 `DSH review` 都要求人工 `gate-approved`；alpha、pin/API 检查失败直接失败。major 不添加 `automerge`。
 
 pstack 更新和 `bug` 修复不自动带 `automerge`；只有人给 issue 加了这个标签，才进入合并管线。
+
+历史自动更新数据（11 个 `auto/pstack-*` PR，全部是 patch）说明只看版本不够：
+
+| PR | 版本 | 手写/文件 | vendored/文件 | 新模型 |
+| --- | --- | --- | --- | --- |
+| #26 | 0.15.50 | 12/1 | 133/2 | Green |
+| #18 | 0.15.48 | 0/0 | 33/5 | Green |
+| #23 | 0.15.49 | 46/2 | 11,283/85 | Yellow deep |
+| #6 | 0.15.44 | 599/15 | 1,615/69 | Red（改 `scripts/`、`port/scan.mjs`） |
+| #10 | 0.15.46 | 248/11 | 139/11 | Red（改 `scripts/`、`vite.config.ts`） |
+
+同一版本桶里既有 1 个小版本文件更新，也有一次 11k 行 vendored 子系统；版本号无法区分。新模型把 7 个判为 Green、2 个 Yellow、2 个 Red；Red 的两个都触碰了判定面，和历史人工 `gate-approved`/关闭的结果一致。
+
+DSH 侧目前只有一个可用的 minor 样本（`0.2.2-rc.5` → `0.3.0-rc.1`，已去掉同一提交里的 gate/pull 变更）：45 行手写 diff、2 个 `src/` 文件、26 个导出删除、preset 变化，判为 Yellow deep；它需要深度自动化审查，但不需要人工。这个样本与“只有 major 需要人工”的目标一致；下一次真实 DSH 自动升级会用同一模型重新计算。
 
 ## 第 5 层：差分预言机
 

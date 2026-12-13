@@ -8,7 +8,10 @@
 - 新增 `DSH review` workflow 和 `scripts/dsh-review.mjs`：重新计算真实版本差，核对 PR 声明的 risk、pin、API 快照和 diff 范围；minor 额外跑破坏面清单；major 必须带 `gate-approved`。该 job 对所有 PR 运行，非 DSH PR 直接成功，并加入 ruleset 必需检查。
 - CI 的 DSH 安装版本改为 `scripts/dsh-version.mjs` 从 catalog 派生，`check-dsh-pins` 不再读 `.github/workflows`；DSH 升级不再需要改 CI。
 - `check-dsh-upstream` 对 patch 和 minor 都添加 `automerge`；worker 的 `max_risk` 升到 `minor`。major 仍不进入合并管线。
-- `docs/fork/GATES.md` 增加风险分级表（core major/minor 决定 major/minor，其余为 patch）和新的 DSH patch/minor/major 路径。
+- 新增 `scripts/change-risk.mjs`：版本差只当先验，最终按 diff 范围、vendored/手写代码、API 导出、preset、测试和受保护路径分成 green/yellow/red 三车道；`DSH review` 用该模型决定是否需要 `gate-approved`。
+- `DSH review` 的 minor 源码/API 变化进入 deep yellow，而不是直接放行；major/alpha/受保护路径/unknown 元数据进入 red。
+- 用 11 个历史 `auto/pstack-*` PR 校准：全部是 patch，但新模型分为 7 green、2 yellow（含一次 11k 行 vendored 子系统）、2 red（都改动了 `scripts/`/`vite.config.ts` 等判定面）。
+- `docs/fork/GATES.md` 增加风险分级表、车道阈值和历史数据。
 
 ## 0.6.0
 

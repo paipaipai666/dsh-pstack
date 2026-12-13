@@ -80,3 +80,17 @@ vp run ui:auto-preset -- '<token URL>'
 | VPS worker | 0 | `issue-autosync 0.7.0`，sha256 `376998...`；`max_risk: minor`；`issue-autosync-serve` active，health `ok` |
 
 DSH 分支的完整 workflow 还没有在真实版本升级 PR 上跑过；`dsh-review` 的纯逻辑由 `tests/dsh-review.test.ts` 覆盖，`check-dsh-pins` 和 `dsh-api-surface --check` 是独立门禁。下一次真实 DSH 升级会作为第一次端到端验证。
+
+### 变更范围风险模型
+
+| 命令 | 退出码 | 关键输出 |
+|---|---|---|
+| `pnpm exec vp test run tests/change-risk.test.ts tests/dsh-review.test.ts tests/gate-surface.test.ts` | 0 | 38 例通过 |
+| 临时 worktree 的 `dsh-review`（fake 0.3.0-rc.2，仅版本文件） | 0 | `patch DSH bump passed the dedicated review` |
+| 临时 worktree 加一个 `src/doctor.ts` 改动 | 0 | `yellow/light: source changed` |
+| 再加一个 `scripts/check-comments.mjs` 改动 | 1 | `protected paths: scripts/check-comments.mjs` |
+| 同一 red PR 加 `PR_LABELS=gate-approved` | 0 | `protected paths: ... (gate-approved)` |
+| `pnpm run vps:check` | 0 | 全部门禁通过 |
+| `pnpm exec vp check` | 0 | 0 errors，8 warnings |
+
+历史 `auto/pstack-*` 数据（11 个 PR，全部是 patch）：7 Green、2 Yellow（#8、#23）、2 Red（#6、#10）。#23 是 11,283 行 vendored 代码、85 个文件，版本仍是 patch；#26 是 133 行 vendored、2 个文件，版本也是 patch。版本号无法区分这两者，新模型可以。DSH `0.2.2-rc.5 → 0.3.0-rc.1` 样本去掉同提交的 gate/pull 变更后为 45 行手写、2 个 `src/` 文件、26 个导出删除、preset 变化，判为 Yellow deep。

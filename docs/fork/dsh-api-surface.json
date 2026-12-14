@@ -94,7 +94,7 @@
       ]
     },
     "@deepseek-ai/dsh-agent": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": ["Agent", "AgentOptions", "AgentRegistry", "PreStepDecision"],
       "exports": [
         "Agent",
@@ -140,7 +140,7 @@
       ]
     },
     "@deepseek-ai/dsh-agent-preset-registry": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": ["PresetDefinition"],
       "exports": [
         "AgentPreset",
@@ -157,7 +157,7 @@
       ]
     },
     "@deepseek-ai/dsh-client-ui-slots": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": ["PropsRuntime"],
       "exports": [
         "ActionsDecl",
@@ -264,7 +264,7 @@
       ]
     },
     "@deepseek-ai/dsh-jobs": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": ["JobId", "JobRegistry", "JobSpec", "JobView"],
       "exports": [
         "JOB_ERROR_CODES",
@@ -297,7 +297,7 @@
       ]
     },
     "@deepseek-ai/dsh-llm": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": [
         "ContentBlock",
         "ContextFormed",
@@ -470,7 +470,7 @@
       ]
     },
     "@deepseek-ai/dsh-sandbox-policy": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": ["setSandboxMode"],
       "exports": [
         "Config",
@@ -481,7 +481,7 @@
       ]
     },
     "@deepseek-ai/dsh-session": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": ["SessionId"],
       "exports": [
         "AgentCancelCause",
@@ -556,7 +556,7 @@
       ]
     },
     "@deepseek-ai/dsh-settings": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": ["SettingsForms"],
       "exports": [
         "RedactedSecret",
@@ -571,7 +571,7 @@
       ]
     },
     "@deepseek-ai/dsh-skill": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": [
         "SkillCandidate",
         "SkillDefinition",
@@ -613,7 +613,7 @@
       ]
     },
     "@deepseek-ai/dsh-subagent": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": [
         "SubagentActivation",
         "SubagentActivationSpec",
@@ -693,7 +693,7 @@
       ]
     },
     "@deepseek-ai/dsh-tools": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": [
         "JsonSchemaNode",
         "PreToolDecision",
@@ -807,7 +807,7 @@
       ]
     },
     "@deepseek-ai/dsh-typert-protocol": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": [
         "InvocationDescriptor",
         "InvocationParameterDescriptor",
@@ -920,7 +920,7 @@
       ]
     },
     "@deepseek-ai/dsh-typert-registry": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": ["TypertContribution"],
       "exports": [
         "TypertContribution",
@@ -945,7 +945,7 @@
       ]
     },
     "@deepseek-ai/dsh-working-directory": {
-      "version": "0.3.0-rc.1",
+      "version": "0.3.0-rc.2",
       "imported": ["WorkingDirectoryService"],
       "exports": [
         "Config",

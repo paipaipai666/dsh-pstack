@@ -1,8 +1,8 @@
 # Fork status
 
 Updated 2026-12-13. Base: upstream `dsh-pstack 0.3.1` (`2d577b1`), release tracking disabled
-(`follow: false`). Package: `@paipaipai666/dsh-pstack` `0.6.0`. Bundled pstack: upstream `0.15.51`
-(`aa9d1dfe`). DSH baseline: `0.3.0-rc.1`.
+(`follow: false`). Package: `@paipaipai666/dsh-pstack` `0.7.0`. Bundled pstack: upstream `0.15.51`
+(`aa9d1dfe`). DSH baseline: `0.3.0-rc.2`.
 
 ## A. Fork foundation
 
@@ -119,7 +119,7 @@ These `QF` ids are the fork's quality-fix completion record. They are independen
 
 ## Publishing
 
-- `0.6.0` is the current npm `latest` and GitHub release. `release.yml` publishes a stable version
+- `0.7.0` is the current npm `latest` candidate and GitHub release. `release.yml` publishes a stable version
   to `latest` through OIDC trusted publishing, so a push that changes the version is the publish
   trigger. The staged flow below remains the manual fallback.
 - `0.5.0-beta.2` exists only because the `0.5.0-beta.1` tarball left out `docs/remote-worker.md`;

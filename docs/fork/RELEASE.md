@@ -34,7 +34,7 @@ node scripts/release-gate.mjs --target v0.6.0-rc.2 --json
 
 判定是自愈的：`release-held` 的 issue 每天由 `.github/workflows/upstream-sync.yml` 重判一次，条件满足自动翻成 `upstream-release`，不需要人再拍一次。
 
-当前（2026-12-13）的状态：**不跟进**。`follow: false` 让生成器关闭 `#19` 并停止创建新的 release 跟踪 issue；DSH 0.3.0-rc.1 与 pstack 0.15.51 的同步照常走各自的通道。恢复到 `follow: true` 后，gate 仍按上表重判。
+当前（2026-12-13）的状态：**不跟进**。`follow: false` 让生成器关闭 `#19` 并停止创建新的 release 跟踪 issue；DSH 0.3.0-rc.2 与 pstack 0.15.51 的同步照常走各自的通道。恢复到 `follow: true` 后，gate 仍按上表重判。
 
 ## issue 的三种状态
 

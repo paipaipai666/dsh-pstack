@@ -49,6 +49,38 @@ vp run ui:auto-preset -- '<token URL>'
 - 三轮仍失败：任务停下并标记 `needs-human`，附失败命令与输出；不无限重试、不降低门禁。
 - agent 判断目标本身不可执行（例如 gate 判 hold）：写 `.dsh-decision.json` 说明原因，任务停下等回复，不产生半成品分支。
 
+## 本轮记录（2026-12-14，0.7.0）
+
+DSH 基线 `0.3.0-rc.1` → `0.3.0-rc.2`（npm `next` 通道，patch）。环境：Linux，Node `24.22.3`，pnpm `12.15.0`。下表命令在工作树（改动未提交，`HEAD` 与 `origin/fork/main` 相同）上执行；只对比 `base..HEAD` 的命令单独标注。
+
+| 命令 | 退出码 | 关键输出 |
+|---|---|---|
+| `node scripts/check-dsh-pins.mjs` | 0 | `dsh pins: catalog, audit baseline, and engine floor agree` |
+| `pnpm install --ignore-scripts` | 0 | `Already up to date`；`package.json` 的 22 个 `@deepseek-ai/dsh-*` 依赖都对应 catalog 的 `0.3.0-rc.2`，`pnpm-lock.yaml` 的 `0.3.0-rc.1` 条目全部换成 `0.3.0-rc.2` |
+| `pnpm exec vp run typecheck` | 0 | `tsc --noEmit -p tsconfig.json` 无错误 |
+| `pnpm run dsh:surface` | 0 | `dsh api surface: wrote 16 package(s) to docs/fork/dsh-api-surface.json`（`--write` 按 2 空格重排整个文件，重跑会多出纯格式 diff；提交的版本沿用基线的紧凑数组写法） |
+| `node scripts/check-breaking.mjs --base origin/fork/main` | 0 | `breaking surface: no changed files given (set GIT_FILES or --base)`（该脚本对比 `base..HEAD`，本树 `HEAD` 与基线相同，没有提交） |
+| `GIT_FILES="$(git diff --name-only origin/fork/main)" node scripts/check-breaking.mjs` | 0 | `## 破坏面清单命中（8 项）`（19 个工作树改动文件）：`runtime-vs-generated`、`dsh-api-surface`、`dsh-version-pins`、`upstream-source-digest`、`risk-policy-touch`、`release-pipeline`、`compat-table`、`comment-gate` |
+| `pnpm exec vpx port/release-compatibility.ts` | 0 | `Added compatibility row for dsh-0.3.0-rc.2+port-v1: `0.7.0`.` |
+| `node scripts/check-version-bump.mjs origin/fork/main` | 0 | `version bump OK: 0.6.0 -> 0.7.0` |
+| `pnpm exec vp fmt --check` | 0 | `All matched files use the correct format.` |
+| `pnpm exec vp run build` | 0 | build 通过 |
+| `pnpm exec vp test` | 0 | `Test Files 49 passed (49)`；`Tests 404 passed (404)` |
+| `pnpm exec vp run test:runtime` | 0 | `tests 79`；`pass 78`；`fail 0`；`skipped 1` |
+| `pnpm exec vp run runtime:check` | 0 | `runtime-overrides: all generated production scripts have runtime sources (3 skills)` |
+| `pnpm exec vp run generate:check` | 0 | `pstack is up to date.` |
+| `vpx port/scan.mjs --check-lock` | 0 | `LOCK OK 67 项，全部沿用。` |
+| `vpx port/scan.mjs --check port/audit.md` | 0 | `217 条引用全部成立。`（按审计门禁统计的 217 条 `使用位置` 引用复核，与基线同数） |
+| `vpx port/scan.mjs --check-shipped` | 0 | `SHIPPED OK 技能目录无残留 Cursor 词汇。` |
+| `pnpm exec vp run compatibility:check` | 0 | `Compatibility tables current for dsh-0.3.0-rc.2+port-v1 (0.7.0).` |
+| `node scripts/skills-lock.mjs --check` | 0 | `skills-lock: every computedHash matches its synced skill folder` |
+| `node scripts/dsh-api-surface.mjs --check` | 0 | `dsh api surface: 16 package(s) still export what we use` |
+| `pnpm run vps:check` | 0 | 上面各行都通过；其中注释门禁在 `vps:check` 内不带 `--base`，打印 `comment gate: skipped (set BASE_SHA or pass --base)` |
+| `node scripts/check-comments.mjs --base origin/fork/main` | 0 | `comment gate: no new prose comments`（对比 `base..HEAD`，本树 `HEAD` 与基线相同，未读工作树；工作树里受门禁约束的源码只有 `tests/doctor.test.ts` 新增 6 行、无新增注释，按同一规则复核无发现） |
+| `node scripts/preset-drift.mjs --fetch` | 0 | `source: @deepseek-ai/dsh-web-app@0.3.0-rc.1 (registry)`；`standard: matches dsh-0.3.0-rc.1`；`cordis: matches dsh-0.3.0-rc.1`（该命令只读 `tests/fixtures/` 下最新的 fixture，仍是 `dsh-0.3.0-rc.1`，验证的是 rc.1） |
+
+补充：直接比对 `dsh-web-app@0.3.0-rc.1` 与 `0.3.0-rc.2` 的 tarball，`presets/standard.patch.yml` 与 `presets/cordis.patch.yml` 字节相同，所以 `cordis.patch.yml` 与 `tests/fixtures/dsh-0.3.0-rc.1` 夹具不需要换。`docs/fork/COMPATIBILITY.md`、`docs/fork/REVIEW.md`、`docs/fork/BACKLOG.md`、`docs/automations.md` 等只改说明文字的文档没有被任何门禁脚本读取（`grep -rn` 在 `scripts/`、`.github/`、`port/scan.mjs` 没有命中），这些改动只有本页的记录可作证据。`test:desktop` 与真实模型会话未在 VPS 上验证，按上方说明在 Windows 上执行。
+
 ## 本轮记录（2026-12-13，0.6.0）
 
 环境：Windows 11，项目 `devEngines` 下载的 Node `24.22.3`，pnpm `12.15.0`。Windows 上 `tsgo` 写系统临时目录会被拒绝，因此 `vps:check` 与打包命令带 `TEMP=.tmp`、`TMP=.tmp`；这不改仓库配置。

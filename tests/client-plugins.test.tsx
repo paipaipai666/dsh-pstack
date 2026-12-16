@@ -152,12 +152,47 @@ describe("plugin manager API resolution", () => {
     await expect(api.listBundles()).resolves.toMatchObject([bundle(FORGE)]);
   });
 
+  it("passes the empty options object required by the strict listBundles contract", async () => {
+    let received: unknown;
+    const current = {
+      listBundles: async (options?: unknown) => {
+        received = options;
+        return { ok: true as const, value: [] as BundleInfo[] };
+      },
+      setBundleEnabled: async () => ({
+        ok: true as const,
+        value: change("applied"),
+      }),
+    } as unknown as ClientRemote["pluginManager"];
+    const api = createPluginManagerApi(() => current);
+    await expect(api.listBundles()).resolves.toEqual([]);
+    expect(received).toEqual({});
+  });
+
   it("maps the Host change result through the current manager", async () => {
-    const api = createPluginManagerApi(() => manager());
+    const calls: [string, boolean][] = [];
+    const current = {
+      listBundles: async () => ({ ok: true as const, value: [] as BundleInfo[] }),
+      setBundleEnabled: async (name: string, enabled: boolean) => {
+        calls.push([name, enabled]);
+        return {
+          ok: true as const,
+          value: {
+            changed: true,
+            application: "restart-required" as const,
+            restartReason: "no-hmr",
+            stage: "enable" as const,
+            target: name,
+          },
+        };
+      },
+    } as unknown as ClientRemote["pluginManager"];
+    const api = createPluginManagerApi(() => current);
     await expect(api.setBundleEnabled(FORGE, true)).resolves.toEqual({
       ...change("restart-required"),
       restartReason: "no-hmr",
     });
+    expect(calls).toEqual([[FORGE, true]]);
   });
 });
 

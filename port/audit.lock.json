@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "id": "dsh-0.3.0-rc.1@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
-    "compatibilityKey": "dsh-0.3.0-rc.1+port-v1",
-    "previous": "dsh-0.2.2-rc.5@pstack-eb55343ae3a4756eb49fee9367d1e870992414b4",
-    "transition": "breaking"
+    "id": "dsh-0.3.0-rc.2@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+    "compatibilityKey": "dsh-0.3.0-rc.2+port-v1",
+    "previous": "dsh-0.3.0-rc.1@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+    "transition": "normal"
   },
   "items": {
     "CAP-001": {

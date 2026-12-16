@@ -126,9 +126,9 @@ JSON
 ## 已知边界
 
 - `Version bump (auto PRs)` 只对 `auto/*` 分支跑，所以不能设为必需检查：人类 PR 永远不会产生这个 check，设成必需会让所有人类 PR 卡在 "Expected"。它仍然会在自动化 PR 上失败。
-- `Gate surface` 和 `DSH review` 不再包含项目逻辑；worker 每个 sweep 读取 base branch 的 `.github/risk-policy.json`，计算后通过 `repository_dispatch` 让 `issue-autosync-check.yml` 发布这两个 check。worker 下线或没有策略文件时，新 PR 会缺少 check，ruleset 会阻止合并——这是有意的 fail-closed。
-- 策略文件从 base branch 读取，PR 里的同名文件不会被使用；改策略必须先在 base 上合入，再对新的 head 重新评估。worker 用 `inputs:` 哈希判断 head/labels/policy 是否变化，标签变化（例如补 `gate-approved`）会触发一次重算和新 check。
-- worker 的 token 需要 `contents:write` 来发 `repository_dispatch`；它本身不需要 `checks:write`。`issue-autosync-check.yml` 用 Actions 的 `GITHUB_TOKEN`（`checks:write`）创建 check，这个 workflow 只做转发，不含风险逻辑。token 没有 dispatch 权限时，PR 会停在 "Expected"。
+- `Gate surface` 和 `DSH review` 不再包含项目逻辑；worker 每个 sweep 读取 base branch 的 `.github/risk-policy.json`，计算后通过 Commit Statuses API 直接发布这两个 commit status。status 不属于任何 check suite，同 head 上后创建的 CI 工作流不会把它藏进旧 suite。worker 下线或没有策略文件时，新 PR 会缺少 status，ruleset 会阻止合并——这是有意的 fail-closed。
+- 策略文件从 base branch 读取，PR 里的同名文件不会被使用；改策略必须先在 base 上合入，再对新的 head 重新评估。worker 用 `inputs:` 哈希判断 head/labels/policy 是否变化，标签变化（例如补 `gate-approved`）会触发一次重算和新 status。`ci.yml` 只在 opened/synchronize/reopened 上运行，标签事件不再创建同 SHA 的新 check suite。
+- worker 的 token 需要 `statuses:write`（classic token 为 `repo` scope）直接写 commit status；不再需要 `contents:write` 发 dispatch，也不需要 `issue-autosync-check.yml` 转发。token 没有 status 权限时，PR 会停在 "Expected"。
 - `DSH review` 对非 DSH PR 也会发布 success check（“not a configured automated update”），这样全局必需检查不会卡住普通 PR。
 - `DSH review` 的项目特有信号在 dsh-pstack 的 `scripts/check-dsh-pins.mjs`、`scripts/dsh-invariants.mjs`、`scripts/check-breaking.mjs`；通用 lane 逻辑在 issue-autosync。
 - ruleset 不保护 tag：`release.yml` 依靠 `v*` tag 触发，而 tag 由 release 流程创建。

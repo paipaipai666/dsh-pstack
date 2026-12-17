@@ -49,6 +49,32 @@ vp run ui:auto-preset -- '<token URL>'
 - 三轮仍失败：任务停下并标记 `needs-human`，附失败命令与输出；不无限重试、不降低门禁。
 - agent 判断目标本身不可执行（例如 gate 判 hold）：写 `.dsh-decision.json` 说明原因，任务停下等回复，不产生半成品分支。
 
+## 本轮记录（2026-12-17，0.7.1）
+
+DSH 基线 `0.3.0-rc.2` → `0.3.0-rc.3`（npm `next` 通道，patch）。环境：Linux，Node `24.22.3`，pnpm `12.15.0`。下表命令在工作树（改动未提交，`HEAD` 与 `origin/fork/main` 相同）上执行；只对比 `base..HEAD` 的命令单独标注。
+
+| 命令 | 退出码 | 关键输出 |
+|---|---|---|
+| `node scripts/check-dsh-pins.mjs` | 0 | `dsh pins: catalog, audit baseline, and engine floor agree` |
+| `pnpm install --ignore-scripts` | 0 | `Done in 17.6s using pnpm v12.15.0`；`pnpm-lock.yaml` 的 `0.3.0-rc.2` 条目换成 `0.3.0-rc.3`，`@deepseek-ai/cordis-plugin-include`/`plugin-group` 随 rc.3 依赖解析到 1.2.1 |
+| `pnpm exec vp run typecheck` | 0 | `tsc --noEmit -p tsconfig.json` 无错误 |
+| `pnpm run dsh:surface` | 0 | `dsh api surface: wrote 21 package(s) to docs/fork/dsh-api-surface.json`（21 个包版本 `0.3.0-rc.2` → `0.3.0-rc.3`，含 5 个 `/client` 子路径记录，`Service`、`JobRegistry`、`TypertRemoteService`、`PresetDefinition` 等此前漏记的导出也进入快照；`--write` 按 2 空格排整个文件，提交前用 `vp fmt` 还原成基线的紧凑写法） |
+| `node scripts/dsh-api-surface.mjs --check` | 0 | `dsh api surface: 21 package(s) still export what we use` |
+| `git diff --name-only origin/fork/main` | 0 | 20 个文件：`package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml`、`docs/fork/dsh-api-surface.json`、`port/audit.lock.json`、`port/audit.md`、`tests/doctor.test.ts`、`tests/dsh-api-surface.test.ts`、`scripts/dsh-api-surface.mjs`、`CHANGELOG.md`、`README.md`、`README.zh.md`、`FORK.md`、`docs/fork/{AUDIT,BACKLOG,COMPATIBILITY,REVIEW,STATUS,VERIFY}.md`、`docs/automations.md` |
+| `GIT_FILES="$(git diff --name-only origin/fork/main)" node scripts/check-breaking.mjs` | 0 | `## 破坏面清单命中（8 项）`：`runtime-vs-generated`、`dsh-api-surface`、`dsh-version-pins`、`upstream-source-digest`、`risk-policy-touch`、`release-pipeline`、`compat-table`、`comment-gate` |
+| `pnpm exec vpx port/release-compatibility.ts` | 0 | `Added compatibility row for dsh-0.3.0-rc.3+port-v1: `0.7.1`.` |
+| `node scripts/check-version-bump.mjs origin/fork/main` | 0 | `version bump OK: 0.7.0 -> 0.7.1` |
+| `pnpm exec vp fmt --check` | 0 | `All matched files use the correct format.` |
+| `pnpm run vps:check` | 0 | fmt、typecheck、build、test（49 文件 407 例）、`test:runtime`（79 例，78 过、1 跳过）、`runtime:check`、`generate:check`、`--check-lock`（67 项沿用）、`--check port/audit.md`（217 条成立）、`--check-shipped`、`compatibility:check`、`skills-lock --check`、`check-dsh-pins`、`dsh-api-surface --check` 全通过；其中注释门禁在 `vps:check` 内不带 `--base`，打印 `comment gate: skipped (set BASE_SHA or pass --base)` |
+| `node scripts/check-comments.mjs --base origin/fork/main` | 0 | `comment gate: no new prose comments` |
+| `node scripts/preset-drift.mjs --fetch` | 0 | `source: @deepseek-ai/dsh-web-app@0.3.0-rc.1 (registry)`；`standard: matches dsh-0.3.0-rc.1`；`cordis: matches dsh-0.3.0-rc.1`（该命令仍只读 `tests/fixtures/` 下最新的 fixture，仍是 `dsh-0.3.0-rc.1`；rc.2→rc.3 两个预设逐字节相同） |
+
+补充：逐文件比对 rc.2 与 rc.3 的 tarball，只有 `dsh-working-directory` 一条文档注释（`.d.ts` 与源码）、`dsh-tools`/`dsh-working-directory` 的 README、`dsh-agent-preset` 随附的 `dsh-doc` reference 与 `dsh-api-remotes` 的生成 schema 变化；没有导出的符号被删除或改形状。`tests/doctor.test.ts` 的期望同步到 `0.3.0-rc.3`。`test:desktop` 与真实模型会话未在 VPS 上验证，按上方说明在 Windows 上执行。
+
+补充（复审修正）：`pnpm-workspace.yaml` 的 `runtime` catalog 与 `minimumReleaseAgeExclude` 同步到 rc.3 实际解析到的 `cordis-plugin-loader@1.2.1`、`schemastery@3.20.1`、`cordis-plugin-group@1.2.1`、`cordis-plugin-include@1.2.1`；`@deepseek-ai/cosmokit` 在锁文件中同时有 `1.10.0`（`@deepseek-ai/cordis@4.2.0` 依赖）和 `1.10.1`（rc.3 插件依赖），`minimumReleaseAgeExclude` 两条都保留。`scripts/dsh-api-surface.mjs` 补上 `abstract class` 与 `export { type X }` 的识别并重写 `docs/fork/dsh-api-surface.json`，`Service`、`JobRegistry`、`TypertRemoteService`、`PresetDefinition` 等此前漏记的导出现在进入快照，`--check` 仍通过。
+
+补充（复审修正 2）：`scripts/dsh-api-surface.mjs` 的 `resolveTypesEntry` 现在按 `exports` 的 `./<subpath>` `types` 条件解析子路径类型入口（此前只读根 `types`，漏掉 `@deepseek-ai/dsh-api-remotes/client` 等 5 个子路径）；重写快照为 21 个包，`node scripts/dsh-api-surface.mjs --check` 输出 `dsh api surface: 21 package(s) still export what we use`。
+
 ## 本轮记录（2026-12-14，0.7.0）
 
 DSH 基线 `0.3.0-rc.1` → `0.3.0-rc.2`（npm `next` 通道，patch）。环境：Linux，Node `24.22.3`，pnpm `12.15.0`。下表命令在工作树（改动未提交，`HEAD` 与 `origin/fork/main` 相同）上执行；只对比 `base..HEAD` 的命令单独标注。

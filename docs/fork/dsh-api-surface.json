@@ -30,6 +30,7 @@
         "Plugin",
         "RegistryService",
         "ReturnType",
+        "Service",
         "ThisType",
         "Tracker",
         "ValidationError",
@@ -54,13 +55,14 @@
       ]
     },
     "@deepseek-ai/cordis-plugin-loader": {
-      "version": "1.2.0",
+      "version": "1.2.1",
       "imported": ["EntryGroup"],
       "exports": [
         "Entry",
         "EntryChange",
         "EntryGroup",
         "EntryOptions",
+        "EntryTree",
         "EntryValidationError",
         "GlobalRealm",
         "Group",
@@ -80,6 +82,7 @@
         "ModuleRequestType",
         "ModuleSource",
         "ModuleWrap",
+        "Realm",
         "ResolveResult",
         "SourceLocation",
         "enum",
@@ -94,7 +97,7 @@
       ]
     },
     "@deepseek-ai/dsh-agent": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["Agent", "AgentOptions", "AgentRegistry", "PreStepDecision"],
       "exports": [
         "Agent",
@@ -140,24 +143,239 @@
       ]
     },
     "@deepseek-ai/dsh-agent-preset-registry": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["PresetDefinition"],
       "exports": [
         "AgentPreset",
         "AgentPresetInspection",
         "AgentPresetRegistry",
         "Config",
+        "PresetDefinition",
+        "PresetMount",
+        "RowAudit",
         "agentPresetProjectionDefinition",
         "auditRows",
         "entryListProblem",
-        "leakedServices",
-        "type PresetDefinition",
-        "type PresetMount",
-        "type RowAudit"
+        "leakedServices"
+      ]
+    },
+    "@deepseek-ai/dsh-api-remotes/client": {
+      "version": "0.3.0-rc.3",
+      "imported": ["BundleInfo", "ChangeResult", "ClientRemote", "RemoteResult"],
+      "exports": [
+        "ApiRemoteForwardedEvent",
+        "ApprovalRequestId",
+        "BundleDetail",
+        "BundleInfo",
+        "BundleRowInfo",
+        "ChangeResult",
+        "ClientRemote",
+        "ConnectionHandle",
+        "ConnectionSinks",
+        "ContentBlock",
+        "CordisDynamicPackageId",
+        "CordisDynamicPluginId",
+        "CordisDynamicPluginRunId",
+        "CordisDynamicRunMode",
+        "CordisHalfState",
+        "CordisInspectMethodManifest",
+        "CordisInspectPlatform",
+        "CordisInspectProviderManifest",
+        "CordisInspectProviderView",
+        "CordisInspectQueryRequest",
+        "CordisInspectQueryResolution",
+        "CordisInspectQueryResolved",
+        "CordisInspectRequestId",
+        "CordisInspectResolveAck",
+        "CordisRunDiagnostic",
+        "CordisRunStatus",
+        "CredentialInfo",
+        "DynamicCordisClientSource",
+        "DynamicCordisHostHalfResult",
+        "DynamicCordisInventoryRow",
+        "DynamicCordisInvokeResult",
+        "DynamicCordisPackage",
+        "DynamicCordisRequestResolved",
+        "DynamicCordisResolveAck",
+        "DynamicCordisRetracted",
+        "DynamicCordisRunAttempt",
+        "DynamicCordisRunRequest",
+        "DynamicCordisRunResolution",
+        "DynamicCordisRunResponse",
+        "DynamicCordisStopResponse",
+        "DynamicCordisUndefineReceipt",
+        "FileReferenceCandidate",
+        "IncompatiblePlugin",
+        "InspectOptions",
+        "InstallBundleOptions",
+        "InstallSpecKind",
+        "LlmConfigurableProvider",
+        "LlmDiscoveredModel",
+        "LlmModelDiscoveryRequest",
+        "LlmNativeAuth",
+        "LlmProviderInfo",
+        "ManagementError",
+        "MarketCompatibility",
+        "MarketIndexSummary",
+        "MarketInstallation",
+        "MarketInstallationStatus",
+        "MarketListingEntry",
+        "MarketListingVersion",
+        "MarketQuery",
+        "MarketSearchResult",
+        "MarketSort",
+        "McpManagedServerStatus",
+        "McpManagedServerView",
+        "MessageId",
+        "PackageResult",
+        "PluginChange",
+        "PluginDetail",
+        "PluginDetailDocumentId",
+        "PluginDetailOrigin",
+        "PluginEntryId",
+        "PluginInfo",
+        "PluginInspectProblem",
+        "PluginInstallCancellation",
+        "PluginInstallFailureKind",
+        "PluginInstallLogChunk",
+        "PluginInstallProgress",
+        "PluginInstallRequestId",
+        "PluginInventorySnapshot",
+        "PluginRegistries",
+        "PluginSpecInspection",
+        "PluginUpdateProgress",
+        "PluginUpdateResult",
+        "PluginUpdateStep",
+        "PluginVersion",
+        "PluginVersionList",
+        "ReadOnlyReason",
+        "Registry",
+        "RegistryAttempt",
+        "RemoteErrorCode",
+        "RemoteErrorDetailsMap",
+        "RemoteFailure",
+        "RemoteHostFacts",
+        "RemoteResult",
+        "RequestRunOutcome",
+        "RestartReason",
+        "RpcId",
+        "RpcRequest",
+        "RpcResponse",
+        "RpcResult",
+        "SessionId",
+        "SessionReferenceMentionCandidate",
+        "SettingsDescribeValue",
+        "SettingsNamespaceView",
+        "SettingsPathOpView",
+        "SettingsSecretView",
+        "StreamChunk",
+        "apply",
+        "inject"
+      ]
+    },
+    "@deepseek-ai/dsh-client-locale/client": {
+      "version": "0.3.0-rc.3",
+      "imported": [],
+      "exports": [
+        "BuiltInLocaleId",
+        "COMMON_NS",
+        "CommonKey",
+        "FALLBACK_LOCALE",
+        "LanguageOptionRow",
+        "LanguageRegistration",
+        "LanguageRowComponentProps",
+        "LanguageRowInjected",
+        "LanguageRowState",
+        "LocaleDefinition",
+        "LocaleDict",
+        "LocaleId",
+        "LocaleRuntime",
+        "LocaleSettings",
+        "LocaleSnapshot",
+        "SETTINGS_NS",
+        "Translate",
+        "TranslateNS",
+        "apply",
+        "inject"
+      ]
+    },
+    "@deepseek-ai/dsh-client-ui-plugin-manager/client": {
+      "version": "0.3.0-rc.3",
+      "imported": [],
+      "exports": [
+        "ConfigLedger",
+        "ConfigPageForm",
+        "NS",
+        "OfficialItem",
+        "PANEL_ID",
+        "PluginActivationOwnerProps",
+        "PluginAddActionsProps",
+        "PluginConfigViewProps",
+        "PluginDetailProps",
+        "PluginManagerFace",
+        "PluginManagerLocaleKey",
+        "PluginManagerPageProps",
+        "PluginPackageRef",
+        "PluginRowRef",
+        "PluginTabInstall",
+        "PluginTabProps",
+        "PluginTabUpdate",
+        "PluginsSubject",
+        "SettingsSectionItem",
+        "apply",
+        "inject"
+      ]
+    },
+    "@deepseek-ai/dsh-client-ui-renderer/client": {
+      "version": "0.3.0-rc.3",
+      "imported": [],
+      "exports": [
+        "ChainRenderOpts",
+        "HostObservable",
+        "RenderOpts",
+        "RootOwnerProps",
+        "ScopedStandardSourceBinding",
+        "SlotRegistry",
+        "SlotRenderer",
+        "SlotRendererHost",
+        "SlotScopeAdapter",
+        "SnapshotSelectorHook",
+        "StandardSourceBinding",
+        "StoreInstanceLike",
+        "UiRendererService",
+        "apply",
+        "inject"
+      ]
+    },
+    "@deepseek-ai/dsh-client-ui-settings/client": {
+      "version": "0.3.0-rc.3",
+      "imported": [],
+      "exports": [
+        "ConfigForm",
+        "ConfigFormSnapshot",
+        "ConfigForms",
+        "SchemaNode",
+        "SettingsDescribeFace",
+        "SettingsDescribeView",
+        "SettingsGeneralGroupItemSlot",
+        "SettingsGeneralGroupOwnerProps",
+        "SettingsGeneralItemOwnerProps",
+        "SettingsHeaderOwnerProps",
+        "SettingsLauncherOwnerProps",
+        "SettingsMirrorSnapshot",
+        "SettingsNoticeOwnerProps",
+        "SettingsOnboardingOwnerProps",
+        "SettingsSchemaService",
+        "SettingsSectionIconOwnerProps",
+        "SettingsSectionOwnerProps",
+        "SettingsSectionViewProps",
+        "SettingsTriggerOwnerProps",
+        "apply",
+        "inject"
       ]
     },
     "@deepseek-ai/dsh-client-ui-slots": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["PropsRuntime"],
       "exports": [
         "ActionsDecl",
@@ -264,7 +482,7 @@
       ]
     },
     "@deepseek-ai/dsh-jobs": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["JobId", "JobRegistry", "JobSpec", "JobView"],
       "exports": [
         "JOB_ERROR_CODES",
@@ -272,6 +490,7 @@
         "JobChannel",
         "JobChunk",
         "JobError",
+        "JobErrorCode",
         "JobEvent",
         "JobEventFilter",
         "JobEventListener",
@@ -286,18 +505,18 @@
         "JobOutputSource",
         "JobRead",
         "JobRegisteredData",
+        "JobRegistry",
         "JobSettleCause",
         "JobSettledData",
         "JobSourceRead",
         "JobSpec",
         "JobStatus",
         "JobToolCall",
-        "JobView",
-        "type JobErrorCode"
+        "JobView"
       ]
     },
     "@deepseek-ai/dsh-llm": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": [
         "ContentBlock",
         "ContextFormed",
@@ -349,6 +568,7 @@
         "ImageAttachmentAccessResolver",
         "ImageBlock",
         "LLM_FAILURE_CODES",
+        "LlmAdapter",
         "LlmAttemptId",
         "LlmCallConfig",
         "LlmCallConfigAdapterDefaults",
@@ -470,7 +690,7 @@
       ]
     },
     "@deepseek-ai/dsh-sandbox-policy": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["setSandboxMode"],
       "exports": [
         "Config",
@@ -481,7 +701,7 @@
       ]
     },
     "@deepseek-ai/dsh-session": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["SessionId"],
       "exports": [
         "AgentCancelCause",
@@ -556,7 +776,7 @@
       ]
     },
     "@deepseek-ai/dsh-settings": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["SettingsForms"],
       "exports": [
         "RedactedSecret",
@@ -571,7 +791,7 @@
       ]
     },
     "@deepseek-ai/dsh-skill": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": [
         "SkillCandidate",
         "SkillDefinition",
@@ -592,6 +812,7 @@
         "SkillCatalogSnapshot",
         "SkillDefinition",
         "SkillError",
+        "SkillErrorCode",
         "SkillInvocationPolicy",
         "SkillInvocationSource",
         "SkillLookupOptions",
@@ -608,12 +829,11 @@
         "isModelInvocable",
         "isSkillName",
         "isUserInvocable",
-        "renderSkillContent",
-        "type SkillErrorCode"
+        "renderSkillContent"
       ]
     },
     "@deepseek-ai/dsh-subagent": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": [
         "SubagentActivation",
         "SubagentActivationSpec",
@@ -649,6 +869,7 @@
         "SubagentDescendantListEntry",
         "SubagentDescriptorData",
         "SubagentError",
+        "SubagentErrorCode",
         "SubagentIdentityProjection",
         "SubagentInterruptAuthority",
         "SubagentInterruptReceipt",
@@ -688,12 +909,11 @@
         "resolveChildDepth",
         "settleRunResult",
         "snapshotSubagentDescriptor",
-        "subprocessRunHandle",
-        "type SubagentErrorCode"
+        "subprocessRunHandle"
       ]
     },
     "@deepseek-ai/dsh-tools": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": [
         "JsonSchemaNode",
         "PreToolDecision",
@@ -807,7 +1027,7 @@
       ]
     },
     "@deepseek-ai/dsh-typert-protocol": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": [
         "InvocationDescriptor",
         "InvocationParameterDescriptor",
@@ -893,6 +1113,7 @@
         "TypertRemoteScopeApi",
         "TypertRemoteScopeMap",
         "TypertRemoteScopeNamespace",
+        "TypertRemoteService",
         "TypertRemoteSpec",
         "TypertRemoteValue",
         "TypertResource",
@@ -920,7 +1141,7 @@
       ]
     },
     "@deepseek-ai/dsh-typert-registry": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["TypertContribution"],
       "exports": [
         "TypertContribution",
@@ -945,14 +1166,14 @@
       ]
     },
     "@deepseek-ai/dsh-working-directory": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["WorkingDirectoryService"],
       "exports": [
         "Config",
         "WorkingDirectoryError",
+        "WorkingDirectoryErrorCode",
         "WorkingDirectoryHost",
-        "WorkingDirectoryService",
-        "type WorkingDirectoryErrorCode"
+        "WorkingDirectoryService"
       ]
     }
   }

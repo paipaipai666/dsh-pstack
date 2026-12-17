@@ -52,15 +52,27 @@ export function packageDir(root, name) {
   return join(root, "node_modules", ...name.split("/"));
 }
 
+function packageName(name) {
+  const parts = name.split("/");
+  return name.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+}
+
 export function resolveTypesEntry(root, name) {
-  const dir = packageDir(root, name);
+  const subpath = name.slice(packageName(name).length).replace(/^\//, "");
+  const dir = packageDir(root, packageName(name));
   let manifest;
   try {
     manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
   } catch {
     return undefined;
   }
-  const entry = manifest.types ?? manifest.typings;
+  const exported = manifest.exports?.[subpath === "" ? "." : `./${subpath}`];
+  const entry =
+    subpath === ""
+      ? (manifest.types ?? manifest.typings ?? exported?.types)
+      : typeof exported === "object" && exported !== null
+        ? exported.types
+        : undefined;
   if (typeof entry !== "string") return undefined;
   return resolve(dir, entry);
 }
@@ -68,13 +80,13 @@ export function resolveTypesEntry(root, name) {
 export function extractExports(text) {
   const names = new Set();
   const declared =
-    /export\s+(?:declare\s+)?(?:interface|class|type|const|function|enum|namespace)\s+([A-Za-z_$][\w$]*)/g;
+    /export\s+(?:declare\s+)?(?:abstract\s+)?(?:interface|class|type|const|function|enum|namespace)\s+([A-Za-z_$][\w$]*)/g;
   for (const match of text.matchAll(declared)) names.add(match[1]);
   const listed = /export\s+(?:type\s+)?\{([^}]*)\}/g;
   for (const match of text.matchAll(listed)) {
     for (const part of match[1].split(",")) {
-      const name = part
-        .trim()
+      const cleaned = part.trim().replace(/^type\s+/, "");
+      const name = cleaned
         .split(/\s+as\s+/)
         .pop()
         ?.trim();
@@ -144,7 +156,7 @@ export function surfaceOf(root) {
     try {
       readFileSync(entry, "utf8");
       version = JSON.parse(
-        readFileSync(join(packageDir(root, name), "package.json"), "utf8"),
+        readFileSync(join(packageDir(root, packageName(name)), "package.json"), "utf8"),
       ).version;
     } catch {
       continue;
@@ -172,9 +184,8 @@ export function compareSurfaces(before, after) {
         problems.push(`${name} no longer exports ${symbol}`);
       }
     }
-    const imported = new Set(record.imported ?? []);
     for (const symbol of current.imported ?? []) {
-      if (!imported.has(symbol) && !exports.has(symbol)) {
+      if (!exports.has(symbol)) {
         problems.push(`${name} does not export ${symbol}, which we now import`);
       }
     }

@@ -61,15 +61,39 @@ describe("dsh api surface", () => {
     expect(resolveTypesEntry(root, "@deepseek-ai/dsh-absent")).toBe(undefined);
   });
 
+  it("resolves a subpath types entry from the exports map", () => {
+    const root = fixture({
+      "node_modules/@deepseek-ai/dsh-thing/package.json": JSON.stringify({
+        name: "@deepseek-ai/dsh-thing",
+        types: "./lib/types/index.d.ts",
+        exports: {
+          ".": { types: "./lib/types/index.d.ts", default: "./lib/index.js" },
+          "./client": { types: "./lib/types/client/index.d.ts", default: "./lib/client.js" },
+        },
+      }),
+      "node_modules/@deepseek-ai/dsh-thing/lib/types/client/index.d.ts":
+        "export interface ClientRemote {}\n",
+      "src/a.ts": 'import type { ClientRemote } from "@deepseek-ai/dsh-thing/client";\n',
+    });
+    expect(resolveTypesEntry(root, "@deepseek-ai/dsh-thing/client")).toBe(
+      join(root, "node_modules/@deepseek-ai/dsh-thing/lib/types/client/index.d.ts"),
+    );
+    expect(surfaceOf(root).packages["@deepseek-ai/dsh-thing/client"].imported).toEqual([
+      "ClientRemote",
+    ]);
+  });
+
   it("extracts declared and re-exported names", () => {
     const exports = extractExports(
       [
         "export declare interface Alpha {}",
         "export declare class Beta {}",
-        "export type Gamma = string;",
+        "export declare abstract class Gamma {}",
+        "export type Delta = string;",
         "export declare const delta: number;",
         "export { epsilon, zeta as eta };",
         "export type { theta };",
+        "export { iota, type kappa } from './x.ts';",
         "declare const ignored: number;",
         "export default function tail() {}",
       ].join("\n"),
@@ -77,10 +101,13 @@ describe("dsh api surface", () => {
     expect([...exports].sort()).toEqual([
       "Alpha",
       "Beta",
+      "Delta",
       "Gamma",
       "delta",
       "epsilon",
       "eta",
+      "iota",
+      "kappa",
       "theta",
     ]);
   });
@@ -197,6 +224,21 @@ describe("dsh api surface", () => {
     const drift = compareSurfaces(before, surfaceOf(root));
     expect(drift.ok).toBe(false);
     expect(drift.reason).toContain("Missing");
+  });
+
+  it("reports a snapshot import the current package does not export", () => {
+    const surface = {
+      packages: {
+        "@deepseek-ai/dsh-thing": {
+          version: "0.3.0-rc.3",
+          imported: ["Alpha", "Gone"],
+          exports: ["Alpha"],
+        },
+      },
+    };
+    const verdict = compareSurfaces(surface, surface);
+    expect(verdict.ok).toBe(false);
+    expect(verdict.reason).toContain("Gone");
   });
 
   it("reports a symbol that stopped being exported", () => {

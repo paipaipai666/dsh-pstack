@@ -12,6 +12,24 @@
 - 用 11 个历史 `auto/pstack-*` PR 校准：全部是 patch，但新模型分为 7 green、2 yellow（含一次 11k 行 vendored 子系统）、2 red（都改动了 `scripts/`/`vite.config.ts` 等判定面）。
 - `docs/fork/GATES.md` 增加风险分级表、车道阈值、worker check 边界和历史数据。
 
+## 0.7.1
+
+DSH 基线从 `0.3.0-rc.2` 前移到 `0.3.0-rc.3`（npm `next` 指向）。兼容键随基线名移到 `dsh-0.3.0-rc.3+port-v1`，`engines.dsh` 改为 `>=0.3.0-rc.3`。这是 patch 通道的普通更新，没有宿主契约破坏。
+
+### Changed
+
+- catalog 的 22 个 `@deepseek-ai/dsh-*` 条目、`engines.dsh` 与 `port/audit.lock.json` 基线同步到 `0.3.0-rc.3`；CI 仍通过 `scripts/dsh-version.mjs` 从 catalog 取安装版本。
+- 逐文件比对 rc.2 与 rc.3 的 `@deepseek-ai/*` tarball：唯一 `.d.ts` 变化是 `dsh-working-directory` 的一条文档注释，不涉及导出签名；其余改动是 `dsh-tools` 与 `dsh-working-directory` 的 README、`dsh-agent-preset` 随附的 `dsh-doc` reference 以及 `dsh-api-remotes` 的生成远端 schema。没有导入符号被删除或改形状，`docs/fork/dsh-api-surface.json` 按 rc.3 重写后 `--check` 通过。
+- 运行时依赖随 rc.3 的 peer 解析前移：`cordis-plugin-loader` 1.2.0 → 1.2.1、`schemastery` 3.20.0 → 3.20.1，`cordis-plugin-group` 与 `cordis-plugin-include` 解析到 1.2.1。catalog 的 `runtime` 行与 `minimumReleaseAgeExclude` 同步到这些版本；`scripts/dsh-api-surface.mjs` 补上 `abstract class` 与 `export { type X }` 的识别，快照不再漏掉 `Service`、`JobRegistry`、`TypertRemoteService` 等真实导出。
+- `presets/standard.patch.yml` 与 `presets/cordis.patch.yml` 在 rc.2 与 rc.3 之间逐字节相同，`cordis.patch.yml` 与 `tests/fixtures/dsh-0.3.0-rc.1` 基线不变。
+- `port/audit.md` 与 `port/audit.lock.json` 以 `normal` 更新移到基线 `dsh-0.3.0-rc.3@pstack-aa9d1dfe...`；上游 pstack 源未变，67 项 `sourceDigest` 全部沿用。
+- 双语 README 兼容表新增 `dsh-0.3.0-rc.3+port-v1` 行（`0.7.1`），旧行保留。
+- `tests/doctor.test.ts` 的 DSH 版本期望同步到 `0.3.0-rc.3`。
+
+### Verification
+
+- `pnpm run vps:check` 通过；具体命令、退出码与输出见 `docs/fork/VERIFY.md` 的本轮记录。
+
 ## 0.7.0
 
 DSH 基线从 `0.3.0-rc.1` 前移到 `0.3.0-rc.2`（npm `next` 指向）。兼容键随基线名移到 `dsh-0.3.0-rc.2+port-v1`，`engines.dsh` 改为 `>=0.3.0-rc.2`。这是 patch 通道的普通更新，没有宿主契约破坏。

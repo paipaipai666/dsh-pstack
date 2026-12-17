@@ -7,10 +7,28 @@
 | Installed app | `D:\DeepSeek Harness\DeepSeek Harness.exe` |
 | App / Electron | Electron `44.7.0` |
 | DSH CLI | `D:\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd` |
-| DSH version | `0.3.0-rc.2` |
+| DSH version | `0.3.0-rc.3` |
 | Bundled runtime Node | `v24.22.3` |
 | Fork source | `l246804/dsh-pstack` `v0.3.1`, tracking disabled (`follow: false`) |
 | Upstream pstack | `0.15.51` |
+
+## Verified on 2026-12-17
+
+- `@deepseek-ai/dsh` `0.3.0-rc.3` is the newest rc (`next`). The catalog, audit baseline, and
+  `engines.dsh` all name `0.3.0-rc.3`; CI derives its install version from the catalog via
+  `scripts/dsh-version.mjs`. This is a patch bump with no host contract change.
+- A manual file-by-file comparison of the rc.2 and rc.3 tarballs of the 24 `@deepseek-ai/*`
+  packages this plugin imports found comments and README text in `dsh-working-directory` and
+  `dsh-tools`, the bundled `dsh-doc` reference, and the generated remote schema in
+  `dsh-api-remotes`; the `dsh-working-directory` doc comment is the only `.d.ts` change, and
+  it touches no exported signature. `node scripts/dsh-api-surface.mjs --check` only confirms
+  the rewritten snapshot matches the current exports; it does not compare tarball signatures.
+- `presets/standard.patch.yml` and `presets/cordis.patch.yml` are byte-identical between rc.2 and
+  rc.3, so `cordis.patch.yml` and the rc.1 preset fixture stay unchanged.
+- The compatibility key moves to `dsh-0.3.0-rc.3+port-v1` and `engines.dsh` moves to
+  `>=0.3.0-rc.3`. The audit baseline is `dsh-0.3.0-rc.3@pstack-aa9d1dfe...` with a `normal`
+  transition: the upstream pstack source is unchanged, so all 67 `sourceDigest`s and all 217
+  references stay as they were.
 
 ## Verified on 2026-12-14
 

@@ -4,24 +4,24 @@
 
 ## 本轮基线
 
-- DSH：`@deepseek-ai/dsh` 0.3.0-rc.2。
+- DSH：`@deepseek-ai/dsh` 0.3.0-rc.3。
 - 能力基线：DSH Web profile 的标准模式。headless 只用于 playground 自动化，不参与能力判定。
-- pstack：`upstream/cursor-plugins` 提交 `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，插件版本 0.15.51。上游没有新增能力；本轮只把 DSH 运行时基线从 0.3.0-rc.1 前移到 0.3.0-rc.2。上一个审核基线为 `dsh-0.3.0-rc.1@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，本轮为普通更新（`normal`），兼容键沿用 `dsh-0.3.0-rc.2+port-v1`。
+- pstack：`upstream/cursor-plugins` 提交 `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，插件版本 0.15.51。上游没有新增能力；本轮只把 DSH 运行时基线从 0.3.0-rc.2 前移到 0.3.0-rc.3。上一个审核基线为 `dsh-0.3.0-rc.2@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，本轮为普通更新（`normal`），兼容键随基线名前移为 `dsh-0.3.0-rc.3+port-v1`。
 - 审核日期：2026-12-13。
 - 工具清单取自运行时 `Tool.listTools`。官方插件状态取自当前 Web profile 的 `dsh.profile.bundles`。
 - `list_subagent_models` 由 `@deepseek-ai/dsh-tool-subagent` 的 `modelDiscovery` 注册。`modelDiscovery` 为 false 时工具根本不注册，不是隐藏或空列表。默认 false，Web 与 Desktop 标准预设设为 true，headless、SDK、ACP 不包含。
 - `subagent` 的 `agent_preset` 由 `allowedAgentPresets` 开启。预设是 Cordis 插件组合，子代理启动时按所选预设挂载，系统提示与工具随组合加载。
 - 扫描器：`vpx port/scan.mjs` 输出 `.audit/scan/capability-scan.tsv`，覆盖 117 个 Markdown 文件与 71 个脚本或配置文件。`vpx port/scan.mjs --check port/audit.md` 校验本文件引用的行号。
 
-## 本轮运行时复核（DSH 0.3.0-rc.1 → 0.3.0-rc.2）
+## 本轮运行时复核（DSH 0.3.0-rc.2 → 0.3.0-rc.3）
 
-本轮只把 DSH 运行时基线从 npm `next` 指向的 `0.3.0-rc.1` 前移到 `0.3.0-rc.2`：`@deepseek-ai/dsh@0.3.0-rc.1` → `@deepseek-ai/dsh@0.3.0-rc.2`。上游 pstack 源未变，67 项能力的 `sourceDigest` 全部沿用。兼容键随基线名前移为 `dsh-0.3.0-rc.2+port-v1`，`engines.dsh` 改为 `>=0.3.0-rc.2`；审核仍为普通更新（`normal`），不构成破坏性变更。
+本轮只把 DSH 运行时基线从 npm `next` 指向的 `0.3.0-rc.2` 前移到 `0.3.0-rc.3`：`@deepseek-ai/dsh@0.3.0-rc.2` → `@deepseek-ai/dsh@0.3.0-rc.3`。上游 pstack 源未变，67 项能力的 `sourceDigest` 全部沿用。兼容键随基线名前移为 `dsh-0.3.0-rc.3+port-v1`，`engines.dsh` 改为 `>=0.3.0-rc.3`；审核仍为普通更新（`normal`），不构成破坏性变更。
 
 | 变化 | 观察 | 处置影响 |
 |:--|:--|:--|
-| 被导入的 `@deepseek-ai/*` 类型面 | 22 个被导入包在 rc.1 → rc.2 之间没有删除或改变形状；`dsh-api-surface.json` 按 rc.2 重写后，我们导入的符号仍全部被导出 | 无代码迁移；`node scripts/dsh-api-surface.mjs --check` 通过 |
-| 运行时依赖 | `@deepseek-ai/cordis` 4.2.0、`cordis-plugin-loader` 1.2.0、`schemastery` 3.20.0 未变 | catalog 的 runtime 行只同步 `dsh-sandbox-policy` 与 `dsh-typert-protocol` 到 rc.2 |
-| 标准模式根预设 | `presets/standard.patch.yml` 与 `presets/cordis.patch.yml` 在 rc.1 与 rc.2 之间没有行变化 | `cordis.patch.yml` 与 `tests/fixtures/dsh-0.3.0-rc.1` 基线不变；`node scripts/preset-drift.mjs --fetch` 对 0.3.0-rc.2 报两个预设都匹配 |
+| 被导入的 `@deepseek-ai/*` 类型面 | 22 个被导入包在 rc.2 → rc.3 之间没有删除或改变形状；`dsh-api-surface.json` 按 rc.3 重写后，我们导入的符号仍全部被导出 | 无代码迁移；`node scripts/dsh-api-surface.mjs --check` 通过 |
+| 运行时依赖 | `@deepseek-ai/cordis` 4.2.0 未变；`cordis-plugin-loader` 1.2.0 → 1.2.1、`schemastery` 3.20.0 → 3.20.1 随 rc.3 的 peer 解析前移 | catalog 的 `runtime` 行同步 `cordis-plugin-loader`、`schemastery` 与 `dsh-sandbox-policy`、`dsh-typert-protocol` 到 rc.3 对应的版本；`minimumReleaseAgeExclude` 同时补上解析到的 `cordis-plugin-group`/`cordis-plugin-include` 1.2.1 与 `cordis-plugin-loader` 1.2.1、`schemastery` 3.20.1 |
+| 标准模式根预设 | `presets/standard.patch.yml` 与 `presets/cordis.patch.yml` 在 rc.2 与 rc.3 之间没有行变化 | `cordis.patch.yml` 与 `tests/fixtures/dsh-0.3.0-rc.1` 基线不变；`node scripts/preset-drift.mjs --fetch` 对 0.3.0-rc.3 报两个预设都匹配 |
 
 ## 本轮运行时复核（DSH 0.2.2-rc.5 → 0.3.0-rc.1）
 
@@ -207,17 +207,17 @@
 3. 本插件需要开发的能力。
 4. 三项都不能满足时记录为舍弃或不支持。
 
-## 本轮变化（DSH 0.3.0-rc.1 → 0.3.0-rc.2）
+## 本轮变化（DSH 0.3.0-rc.2 → 0.3.0-rc.3）
 
-普通更新，兼容键随基线名移到 `dsh-0.3.0-rc.2+port-v1`。上游 pstack 源未变（提交 `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，pstack 0.15.51），`vpx port/scan.mjs --check-lock` 67 项 `sourceDigest` 全部沿用，没有新增、删除或改名能力。
+普通更新，兼容键随基线名移到 `dsh-0.3.0-rc.3+port-v1`。上游 pstack 源未变（提交 `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，pstack 0.15.51），`vpx port/scan.mjs --check-lock` 67 项 `sourceDigest` 全部沿用，没有新增、删除或改名能力。
 
 | 变化 | 观察 | 处置影响 |
 |:--|:--|:--|
-| DSH 运行时前移 | npm `next` 指向的 `0.3.0-rc.1` 前移到 `0.3.0-rc.2`；catalog 的 22 个 `@deepseek-ai/dsh-*` 条目、`engines.dsh`、`port/audit.lock.json` 基线同步 | `engines.dsh` 改为 `>=0.3.0-rc.2`，兼容键 `dsh-0.3.0-rc.2+port-v1`；`baseline.transition` 为 `normal`，`baseline.previous` 指向 `dsh-0.3.0-rc.1@pstack-aa9d1dfe...` |
-| 被导入包的类型面 | 24 个 `@deepseek-ai/*` 包的 rc.1 与 rc.2 tarball 逐文件比对：`dsh-client-ui-plugin-manager` 新增 `openItem`、`plugins.item.control` 槽与 `PluginManagerPageProps` 的对应槽；`dsh-tools` 只有 `contracts.d.ts` 注释路径变化。除此之外 `.d.ts` 相同 | 插件只对 `dsh-client-ui-plugin-manager` 做纯类型导入，新增项不构成破坏；无源码迁移，`dsh-api-surface.json` 按 rc.2 重写，`--check` 通过 |
-| 标准模式与 Cordis 根预设 | `presets/standard.patch.yml` 与 `presets/cordis.patch.yml` 在 rc.1 与 rc.2 之间逐字节相同 | `cordis.patch.yml` 与 `tests/fixtures/dsh-0.3.0-rc.1` 基线不变 |
+| DSH 运行时前移 | npm `next` 指向的 `0.3.0-rc.2` 前移到 `0.3.0-rc.3`；catalog 的 22 个 `@deepseek-ai/dsh-*` 条目、`engines.dsh`、`port/audit.lock.json` 基线同步 | `engines.dsh` 改为 `>=0.3.0-rc.3`，兼容键 `dsh-0.3.0-rc.3+port-v1`；`baseline.transition` 为 `normal`，`baseline.previous` 指向 `dsh-0.3.0-rc.2@pstack-aa9d1dfe...` |
+| 被导入包的类型面 | 24 个 `@deepseek-ai/*` 包的 rc.2 与 rc.3 tarball 逐文件比对：`dsh-working-directory` 的 `.d.ts` 与源码各改一条文档注释，`dsh-tools` 只改 README，`dsh-agent-preset` 的 `dsh-doc` reference 与 `dsh-api-remotes` 的生成远端 schema 有变化；除此之外 `.d.ts` 相同 | 插件只对 `dsh-api-remotes` 做纯类型导入，`dsh-working-directory` 的注释不涉及导出签名；无源码迁移，`dsh-api-surface.json` 按 rc.3 重写，`--check` 通过 |
+| 标准模式与 Cordis 根预设 | `presets/standard.patch.yml` 与 `presets/cordis.patch.yml` 在 rc.2 与 rc.3 之间逐字节相同 | `cordis.patch.yml` 与 `tests/fixtures/dsh-0.3.0-rc.1` 基线不变 |
 
-`baseline.id` 更新为 `dsh-0.3.0-rc.2@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，`baseline.previous` 指向 `dsh-0.3.0-rc.1@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，`transition` 为 `normal`，兼容键 `dsh-0.3.0-rc.2+port-v1`。
+`baseline.id` 更新为 `dsh-0.3.0-rc.3@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，`baseline.previous` 指向 `dsh-0.3.0-rc.2@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，`transition` 为 `normal`，兼容键 `dsh-0.3.0-rc.3+port-v1`。
 
 ## 本轮变化（0.15.50 → 0.15.51）
 

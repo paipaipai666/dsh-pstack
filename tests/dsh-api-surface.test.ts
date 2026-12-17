@@ -66,10 +66,12 @@ describe("dsh api surface", () => {
       [
         "export declare interface Alpha {}",
         "export declare class Beta {}",
-        "export type Gamma = string;",
+        "export declare abstract class Gamma {}",
+        "export type Delta = string;",
         "export declare const delta: number;",
         "export { epsilon, zeta as eta };",
         "export type { theta };",
+        "export { iota, type kappa } from './x.ts';",
         "declare const ignored: number;",
         "export default function tail() {}",
       ].join("\n"),
@@ -77,10 +79,13 @@ describe("dsh api surface", () => {
     expect([...exports].sort()).toEqual([
       "Alpha",
       "Beta",
+      "Delta",
       "Gamma",
       "delta",
       "epsilon",
       "eta",
+      "iota",
+      "kappa",
       "theta",
     ]);
   });
@@ -197,6 +202,21 @@ describe("dsh api surface", () => {
     const drift = compareSurfaces(before, surfaceOf(root));
     expect(drift.ok).toBe(false);
     expect(drift.reason).toContain("Missing");
+  });
+
+  it("reports a snapshot import the current package does not export", () => {
+    const surface = {
+      packages: {
+        "@deepseek-ai/dsh-thing": {
+          version: "0.3.0-rc.3",
+          imported: ["Alpha", "Gone"],
+          exports: ["Alpha"],
+        },
+      },
+    };
+    const verdict = compareSurfaces(surface, surface);
+    expect(verdict.ok).toBe(false);
+    expect(verdict.reason).toContain("Gone");
   });
 
   it("reports a symbol that stopped being exported", () => {

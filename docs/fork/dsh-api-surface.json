@@ -30,6 +30,7 @@
         "Plugin",
         "RegistryService",
         "ReturnType",
+        "Service",
         "ThisType",
         "Tracker",
         "ValidationError",
@@ -61,6 +62,7 @@
         "EntryChange",
         "EntryGroup",
         "EntryOptions",
+        "EntryTree",
         "EntryValidationError",
         "GlobalRealm",
         "Group",
@@ -80,6 +82,7 @@
         "ModuleRequestType",
         "ModuleSource",
         "ModuleWrap",
+        "Realm",
         "ResolveResult",
         "SourceLocation",
         "enum",
@@ -94,7 +97,7 @@
       ]
     },
     "@deepseek-ai/dsh-agent": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["Agent", "AgentOptions", "AgentRegistry", "PreStepDecision"],
       "exports": [
         "Agent",
@@ -140,24 +143,24 @@
       ]
     },
     "@deepseek-ai/dsh-agent-preset-registry": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["PresetDefinition"],
       "exports": [
         "AgentPreset",
         "AgentPresetInspection",
         "AgentPresetRegistry",
         "Config",
+        "PresetDefinition",
+        "PresetMount",
+        "RowAudit",
         "agentPresetProjectionDefinition",
         "auditRows",
         "entryListProblem",
-        "leakedServices",
-        "type PresetDefinition",
-        "type PresetMount",
-        "type RowAudit"
+        "leakedServices"
       ]
     },
     "@deepseek-ai/dsh-client-ui-slots": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["PropsRuntime"],
       "exports": [
         "ActionsDecl",
@@ -264,7 +267,7 @@
       ]
     },
     "@deepseek-ai/dsh-jobs": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["JobId", "JobRegistry", "JobSpec", "JobView"],
       "exports": [
         "JOB_ERROR_CODES",
@@ -272,6 +275,7 @@
         "JobChannel",
         "JobChunk",
         "JobError",
+        "JobErrorCode",
         "JobEvent",
         "JobEventFilter",
         "JobEventListener",
@@ -286,18 +290,18 @@
         "JobOutputSource",
         "JobRead",
         "JobRegisteredData",
+        "JobRegistry",
         "JobSettleCause",
         "JobSettledData",
         "JobSourceRead",
         "JobSpec",
         "JobStatus",
         "JobToolCall",
-        "JobView",
-        "type JobErrorCode"
+        "JobView"
       ]
     },
     "@deepseek-ai/dsh-llm": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": [
         "ContentBlock",
         "ContextFormed",
@@ -349,6 +353,7 @@
         "ImageAttachmentAccessResolver",
         "ImageBlock",
         "LLM_FAILURE_CODES",
+        "LlmAdapter",
         "LlmAttemptId",
         "LlmCallConfig",
         "LlmCallConfigAdapterDefaults",
@@ -470,7 +475,7 @@
       ]
     },
     "@deepseek-ai/dsh-sandbox-policy": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["setSandboxMode"],
       "exports": [
         "Config",
@@ -481,7 +486,7 @@
       ]
     },
     "@deepseek-ai/dsh-session": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["SessionId"],
       "exports": [
         "AgentCancelCause",
@@ -556,7 +561,7 @@
       ]
     },
     "@deepseek-ai/dsh-settings": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["SettingsForms"],
       "exports": [
         "RedactedSecret",
@@ -571,7 +576,7 @@
       ]
     },
     "@deepseek-ai/dsh-skill": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": [
         "SkillCandidate",
         "SkillDefinition",
@@ -592,6 +597,7 @@
         "SkillCatalogSnapshot",
         "SkillDefinition",
         "SkillError",
+        "SkillErrorCode",
         "SkillInvocationPolicy",
         "SkillInvocationSource",
         "SkillLookupOptions",
@@ -608,12 +614,11 @@
         "isModelInvocable",
         "isSkillName",
         "isUserInvocable",
-        "renderSkillContent",
-        "type SkillErrorCode"
+        "renderSkillContent"
       ]
     },
     "@deepseek-ai/dsh-subagent": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": [
         "SubagentActivation",
         "SubagentActivationSpec",
@@ -649,6 +654,7 @@
         "SubagentDescendantListEntry",
         "SubagentDescriptorData",
         "SubagentError",
+        "SubagentErrorCode",
         "SubagentIdentityProjection",
         "SubagentInterruptAuthority",
         "SubagentInterruptReceipt",
@@ -688,12 +694,11 @@
         "resolveChildDepth",
         "settleRunResult",
         "snapshotSubagentDescriptor",
-        "subprocessRunHandle",
-        "type SubagentErrorCode"
+        "subprocessRunHandle"
       ]
     },
     "@deepseek-ai/dsh-tools": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": [
         "JsonSchemaNode",
         "PreToolDecision",
@@ -807,7 +812,7 @@
       ]
     },
     "@deepseek-ai/dsh-typert-protocol": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": [
         "InvocationDescriptor",
         "InvocationParameterDescriptor",
@@ -893,6 +898,7 @@
         "TypertRemoteScopeApi",
         "TypertRemoteScopeMap",
         "TypertRemoteScopeNamespace",
+        "TypertRemoteService",
         "TypertRemoteSpec",
         "TypertRemoteValue",
         "TypertResource",
@@ -920,7 +926,7 @@
       ]
     },
     "@deepseek-ai/dsh-typert-registry": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["TypertContribution"],
       "exports": [
         "TypertContribution",
@@ -945,14 +951,14 @@
       ]
     },
     "@deepseek-ai/dsh-working-directory": {
-      "version": "0.3.0-rc.2",
+      "version": "0.3.0-rc.3",
       "imported": ["WorkingDirectoryService"],
       "exports": [
         "Config",
         "WorkingDirectoryError",
+        "WorkingDirectoryErrorCode",
         "WorkingDirectoryHost",
-        "WorkingDirectoryService",
-        "type WorkingDirectoryErrorCode"
+        "WorkingDirectoryService"
       ]
     }
   }

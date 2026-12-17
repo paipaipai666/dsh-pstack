@@ -68,13 +68,13 @@ export function resolveTypesEntry(root, name) {
 export function extractExports(text) {
   const names = new Set();
   const declared =
-    /export\s+(?:declare\s+)?(?:interface|class|type|const|function|enum|namespace)\s+([A-Za-z_$][\w$]*)/g;
+    /export\s+(?:declare\s+)?(?:abstract\s+)?(?:interface|class|type|const|function|enum|namespace)\s+([A-Za-z_$][\w$]*)/g;
   for (const match of text.matchAll(declared)) names.add(match[1]);
   const listed = /export\s+(?:type\s+)?\{([^}]*)\}/g;
   for (const match of text.matchAll(listed)) {
     for (const part of match[1].split(",")) {
-      const name = part
-        .trim()
+      const cleaned = part.trim().replace(/^type\s+/, "");
+      const name = cleaned
         .split(/\s+as\s+/)
         .pop()
         ?.trim();
@@ -172,9 +172,8 @@ export function compareSurfaces(before, after) {
         problems.push(`${name} no longer exports ${symbol}`);
       }
     }
-    const imported = new Set(record.imported ?? []);
     for (const symbol of current.imported ?? []) {
-      if (!imported.has(symbol) && !exports.has(symbol)) {
+      if (!exports.has(symbol)) {
         problems.push(`${name} does not export ${symbol}, which we now import`);
       }
     }

@@ -58,14 +58,14 @@ DSH 基线 `0.3.0-rc.2` → `0.3.0-rc.3`（npm `next` 通道，patch）。环境
 | `node scripts/check-dsh-pins.mjs` | 0 | `dsh pins: catalog, audit baseline, and engine floor agree` |
 | `pnpm install --ignore-scripts` | 0 | `Done in 17.6s using pnpm v12.15.0`；`pnpm-lock.yaml` 的 `0.3.0-rc.2` 条目换成 `0.3.0-rc.3`，`@deepseek-ai/cordis-plugin-include`/`plugin-group` 随 rc.3 依赖解析到 1.2.1 |
 | `pnpm exec vp run typecheck` | 0 | `tsc --noEmit -p tsconfig.json` 无错误 |
-| `pnpm run dsh:surface` | 0 | `dsh api surface: wrote 16 package(s) to docs/fork/dsh-api-surface.json`（16 个包版本 `0.3.0-rc.2` → `0.3.0-rc.3`，无导入符号增减；`--write` 按 2 空格排整个文件，提交前用 `vp fmt` 还原成基线的紧凑写法） |
-| `node scripts/dsh-api-surface.mjs --check` | 0 | `dsh api surface: 16 package(s) still export what we use` |
-| `git diff --name-only origin/fork/main` | 0 | 18 个文件：`package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml`、`docs/fork/dsh-api-surface.json`、`port/audit.lock.json`、`port/audit.md`、`tests/doctor.test.ts`、`CHANGELOG.md`、`README.md`、`README.zh.md`、`FORK.md`、`docs/fork/{AUDIT,BACKLOG,COMPATIBILITY,REVIEW,STATUS,VERIFY}.md`、`docs/automations.md` |
-| `GIT_FILES="$(git diff --name-only origin/fork/main)" node scripts/check-breaking.mjs` | 0 | `## 破坏面清单命中（7 项）`：`runtime-vs-generated`、`dsh-api-surface`、`dsh-version-pins`、`upstream-source-digest`、`risk-policy-touch`、`release-pipeline`、`compat-table` |
+| `pnpm run dsh:surface` | 0 | `dsh api surface: wrote 21 package(s) to docs/fork/dsh-api-surface.json`（21 个包版本 `0.3.0-rc.2` → `0.3.0-rc.3`，含 5 个 `/client` 子路径记录，`Service`、`JobRegistry`、`TypertRemoteService`、`PresetDefinition` 等此前漏记的导出也进入快照；`--write` 按 2 空格排整个文件，提交前用 `vp fmt` 还原成基线的紧凑写法） |
+| `node scripts/dsh-api-surface.mjs --check` | 0 | `dsh api surface: 21 package(s) still export what we use` |
+| `git diff --name-only origin/fork/main` | 0 | 20 个文件：`package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml`、`docs/fork/dsh-api-surface.json`、`port/audit.lock.json`、`port/audit.md`、`tests/doctor.test.ts`、`tests/dsh-api-surface.test.ts`、`scripts/dsh-api-surface.mjs`、`CHANGELOG.md`、`README.md`、`README.zh.md`、`FORK.md`、`docs/fork/{AUDIT,BACKLOG,COMPATIBILITY,REVIEW,STATUS,VERIFY}.md`、`docs/automations.md` |
+| `GIT_FILES="$(git diff --name-only origin/fork/main)" node scripts/check-breaking.mjs` | 0 | `## 破坏面清单命中（8 项）`：`runtime-vs-generated`、`dsh-api-surface`、`dsh-version-pins`、`upstream-source-digest`、`risk-policy-touch`、`release-pipeline`、`compat-table`、`comment-gate` |
 | `pnpm exec vpx port/release-compatibility.ts` | 0 | `Added compatibility row for dsh-0.3.0-rc.3+port-v1: `0.7.1`.` |
 | `node scripts/check-version-bump.mjs origin/fork/main` | 0 | `version bump OK: 0.7.0 -> 0.7.1` |
 | `pnpm exec vp fmt --check` | 0 | `All matched files use the correct format.` |
-| `pnpm run vps:check` | 0 | fmt、typecheck、build、test（49 文件 405 例）、`test:runtime`（79 例，78 过、1 跳过）、`runtime:check`、`generate:check`、`--check-lock`（67 项沿用）、`--check port/audit.md`（217 条成立）、`--check-shipped`、`compatibility:check`、`skills-lock --check`、`check-dsh-pins`、`dsh-api-surface --check` 全通过；其中注释门禁在 `vps:check` 内不带 `--base`，打印 `comment gate: skipped (set BASE_SHA or pass --base)` |
+| `pnpm run vps:check` | 0 | fmt、typecheck、build、test（49 文件 407 例）、`test:runtime`（79 例，78 过、1 跳过）、`runtime:check`、`generate:check`、`--check-lock`（67 项沿用）、`--check port/audit.md`（217 条成立）、`--check-shipped`、`compatibility:check`、`skills-lock --check`、`check-dsh-pins`、`dsh-api-surface --check` 全通过；其中注释门禁在 `vps:check` 内不带 `--base`，打印 `comment gate: skipped (set BASE_SHA or pass --base)` |
 | `node scripts/check-comments.mjs --base origin/fork/main` | 0 | `comment gate: no new prose comments` |
 | `node scripts/preset-drift.mjs --fetch` | 0 | `source: @deepseek-ai/dsh-web-app@0.3.0-rc.1 (registry)`；`standard: matches dsh-0.3.0-rc.1`；`cordis: matches dsh-0.3.0-rc.1`（该命令仍只读 `tests/fixtures/` 下最新的 fixture，仍是 `dsh-0.3.0-rc.1`；rc.2→rc.3 两个预设逐字节相同） |
 

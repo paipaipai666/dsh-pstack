@@ -52,15 +52,27 @@ export function packageDir(root, name) {
   return join(root, "node_modules", ...name.split("/"));
 }
 
+function packageName(name) {
+  const parts = name.split("/");
+  return name.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+}
+
 export function resolveTypesEntry(root, name) {
-  const dir = packageDir(root, name);
+  const subpath = name.slice(packageName(name).length).replace(/^\//, "");
+  const dir = packageDir(root, packageName(name));
   let manifest;
   try {
     manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
   } catch {
     return undefined;
   }
-  const entry = manifest.types ?? manifest.typings;
+  const exported = manifest.exports?.[subpath === "" ? "." : `./${subpath}`];
+  const entry =
+    subpath === ""
+      ? (manifest.types ?? manifest.typings ?? exported?.types)
+      : typeof exported === "object" && exported !== null
+        ? exported.types
+        : undefined;
   if (typeof entry !== "string") return undefined;
   return resolve(dir, entry);
 }
@@ -144,7 +156,7 @@ export function surfaceOf(root) {
     try {
       readFileSync(entry, "utf8");
       version = JSON.parse(
-        readFileSync(join(packageDir(root, name), "package.json"), "utf8"),
+        readFileSync(join(packageDir(root, packageName(name)), "package.json"), "utf8"),
       ).version;
     } catch {
       continue;

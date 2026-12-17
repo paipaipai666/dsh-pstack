@@ -73,6 +73,8 @@ DSH 基线 `0.3.0-rc.2` → `0.3.0-rc.3`（npm `next` 通道，patch）。环境
 
 补充（复审修正）：`pnpm-workspace.yaml` 的 `runtime` catalog 与 `minimumReleaseAgeExclude` 同步到 rc.3 实际解析到的 `cordis-plugin-loader@1.2.1`、`schemastery@3.20.1`、`cordis-plugin-group@1.2.1`、`cordis-plugin-include@1.2.1`；`@deepseek-ai/cosmokit` 在锁文件中同时有 `1.10.0`（`@deepseek-ai/cordis@4.2.0` 依赖）和 `1.10.1`（rc.3 插件依赖），`minimumReleaseAgeExclude` 两条都保留。`scripts/dsh-api-surface.mjs` 补上 `abstract class` 与 `export { type X }` 的识别并重写 `docs/fork/dsh-api-surface.json`，`Service`、`JobRegistry`、`TypertRemoteService`、`PresetDefinition` 等此前漏记的导出现在进入快照，`--check` 仍通过。
 
+补充（复审修正 2）：`scripts/dsh-api-surface.mjs` 的 `resolveTypesEntry` 现在按 `exports` 的 `./<subpath>` `types` 条件解析子路径类型入口（此前只读根 `types`，漏掉 `@deepseek-ai/dsh-api-remotes/client` 等 5 个子路径）；重写快照为 21 个包，`node scripts/dsh-api-surface.mjs --check` 输出 `dsh api surface: 21 package(s) still export what we use`。
+
 ## 本轮记录（2026-12-14，0.7.0）
 
 DSH 基线 `0.3.0-rc.1` → `0.3.0-rc.2`（npm `next` 通道，patch）。环境：Linux，Node `24.22.3`，pnpm `12.15.0`。下表命令在工作树（改动未提交，`HEAD` 与 `origin/fork/main` 相同）上执行；只对比 `base..HEAD` 的命令单独标注。

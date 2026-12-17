@@ -78,6 +78,7 @@ minimumReleaseAgeExclude:
   - "@deepseek-ai/cordis-plugin-include@1.2.1"
   - "@deepseek-ai/cordis-plugin-loader@1.2.1"
   - "@deepseek-ai/cordis@4.2.0"
+  - "@deepseek-ai/cosmokit@1.10.0"
   - "@deepseek-ai/cosmokit@1.10.1"
   - "@deepseek-ai/dsh-agent-preset-registry@0.3.0-rc.3"
   - "@deepseek-ai/dsh-agent-preset@0.3.0-rc.3"

@@ -71,7 +71,7 @@ DSH 基线 `0.3.0-rc.2` → `0.3.0-rc.3`（npm `next` 通道，patch）。环境
 
 补充：逐文件比对 rc.2 与 rc.3 的 tarball，只有 `dsh-working-directory` 一条文档注释（`.d.ts` 与源码）、`dsh-tools`/`dsh-working-directory` 的 README、`dsh-agent-preset` 随附的 `dsh-doc` reference 与 `dsh-api-remotes` 的生成 schema 变化；没有导出的符号被删除或改形状。`tests/doctor.test.ts` 的期望同步到 `0.3.0-rc.3`。`test:desktop` 与真实模型会话未在 VPS 上验证，按上方说明在 Windows 上执行。
 
-补充（复审修正）：`pnpm-workspace.yaml` 的 `runtime` catalog 与 `minimumReleaseAgeExclude` 同步到 rc.3 实际解析到的 `cordis-plugin-loader@1.2.1`、`schemastery@3.20.1`、`cordis-plugin-group@1.2.1`、`cordis-plugin-include@1.2.1` 与 `cosmokit@1.10.1`，锁文件只剩这些版本；`scripts/dsh-api-surface.mjs` 补上 `abstract class` 与 `export { type X }` 的识别并重写 `docs/fork/dsh-api-surface.json`，`Service`、`JobRegistry`、`TypertRemoteService`、`PresetDefinition` 等此前漏记的导出现在进入快照，`--check` 仍通过。
+补充（复审修正）：`pnpm-workspace.yaml` 的 `runtime` catalog 与 `minimumReleaseAgeExclude` 同步到 rc.3 实际解析到的 `cordis-plugin-loader@1.2.1`、`schemastery@3.20.1`、`cordis-plugin-group@1.2.1`、`cordis-plugin-include@1.2.1`；`@deepseek-ai/cosmokit` 在锁文件中同时有 `1.10.0`（`@deepseek-ai/cordis@4.2.0` 依赖）和 `1.10.1`（rc.3 插件依赖），`minimumReleaseAgeExclude` 两条都保留。`scripts/dsh-api-surface.mjs` 补上 `abstract class` 与 `export { type X }` 的识别并重写 `docs/fork/dsh-api-surface.json`，`Service`、`JobRegistry`、`TypertRemoteService`、`PresetDefinition` 等此前漏记的导出现在进入快照，`--check` 仍通过。
 
 ## 本轮记录（2026-12-14，0.7.0）
 

@@ -11,7 +11,7 @@
 
   <p>
     <a href="https://npmx.dev/package/@paipaipai666/dsh-pstack"><img src="https://img.shields.io/npm/v/@paipaipai666/dsh-pstack?style=flat-square&colorA=080f12&colorB=1fa669" alt="npm version" /></a>
-    <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/dsh-%3E%3D0.3.0--rc.3-1f6feb?style=flat-square" alt="dsh >=0.3.0-rc.3" /></a>
+    <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/dsh-%3E%3D0.4.0--rc.2-1f6feb?style=flat-square" alt="dsh >=0.4.0-rc.2" /></a>
     <a href="https://github.com/cursor/plugins/tree/main/pstack"><img src="https://img.shields.io/badge/pstack-0.15.51-d97706?style=flat-square" alt="pstack 0.15.51" /></a>
     <a href="https://github.com/paipaipai666/dsh-pstack/blob/fork/main/LICENSE"><img src="https://img.shields.io/github/license/paipaipai666/dsh-pstack?style=flat-square&colorA=080f12&colorB=1fa669" alt="license" /></a>
     <a href="https://github.com/paipaipai666/dsh-pstack"><img src="https://img.shields.io/badge/fork-of_l246804%2Fdsh--pstack-8957e5?style=flat-square&colorA=080f12&colorB=8957e5" alt="fork of l246804/dsh-pstack" /></a>
@@ -46,10 +46,10 @@
 > 本仓库是社区 fork [`paipaipai666/dsh-pstack`](https://github.com/paipaipai666/dsh-pstack)，基于上游 `0.3.1` 重建。除移植本身外，它还增加了这些内容：`pstack_script` 启动器（让随包工作流跑在宿主自带的 Node 上，桌面端没有 PATH 上的 `node`）、`pstack_doctor` 环境检查、把任务派发到你运行的另一台机器的 `pstack_remote`、把 statechart 与 flowchart 图渲染成 SVG 的 `pstack_chart`，以及在运行时改写上流技能文本里残留的 Cursor 名称的翻译层。完整差异见 [FORK.md](./FORK.md)。
 完整的移植审查见[能力审核](./port/audit.md)与[运行时映射](./port/dsh.zh.md)。
 
-当前审核覆盖 68 项面向 Cursor 的能力：39 项直接映射、2 项官方插件、16 项插件实现、11 项有意舍弃。
+当前审核覆盖 67 项面向 Cursor 的能力：36 项直接映射、2 项官方插件、21 项插件实现、8 项有意舍弃。
 
 > [!IMPORTANT]
-> 要求 DSH `>=0.3.0-rc.3`、Node.js `>=24.22.3`。部分随包工作流需要额外运行时，见[脚本登记](./port/AGENTS.md#脚本登记)。
+> 要求 DSH `>=0.4.0-rc.2`、Node.js `>=24.22.3`。部分随包工作流需要额外运行时，见[脚本登记](./port/AGENTS.md#脚本登记)。
 
 <a id="quick-start"></a>
 
@@ -188,10 +188,8 @@ vendored 技能的来源与哈希记录在 [`skills/skills-lock.json`](./skills/
 | worktree 与 GitHub PR | `@deepseek-ai/dsh-experimental-forge-bundle` | 提供本地工作树和 GitHub PR 工作流。GitHub 状态需要已登录的 `gh`；没有此插件时通过 `bash` 使用 `gh` 与 `git worktree add`。 |
 | 历史会话 | `@deepseek-ai/dsh-experimental-session-search` | 只读检索历史会话与事件，按 `cwd` 完全匹配；是否包含子代理会话记录尚未确认。 |
 | 浏览器验证 | `@deepseek-ai/dsh-browser-use` 与下方任一 provider 搭配 | 浏览器导航、输入和截图。每个 Session 使用一个 provider，截图需要支持图像的模型。 |
-| 桌面验证 | `@deepseek-ai/dsh-cua-bundle` | 在 macOS PTC 桌面控制会话中控制桌面；Windows 支持尚不完整。 |
 | 持久终端 | `@deepseek-ai/dsh-experimental-terminal-bundle` | 为 CLI 和 TUI 验证提供持久 shell 与 REPL 会话。 |
 | MCP 集成 | `@deepseek-ai/dsh-mcp-client` | 使用显式配置的 MCP server 工具；默认不配置 server。 |
-| 自主循环 | `@deepseek-ai/dsh-experimental-ralph-bundle` | 每轮启动新子代理的前台循环，不是同一 Session 的常驻循环或事件 watcher。 |
 | Agent Teams（不兼容） | `@deepseek-ai/dsh-agent-team` 和 `@deepseek-ai/dsh-tool-agent-team` | 提供 lead/teammate 角色与共享任务板。不要在提供 pstack 根预设的 profile 中启用；两者都承担委派与协调。检测到 Agent Teams 服务时，pstack 根预设会跳过持久 workflow section，改为显示冲突提示。 |
 
 浏览器验证从以下 provider 中选择一个：
@@ -200,7 +198,7 @@ vendored 技能的来源与哈希记录在 [`skills/skills-lock.json`](./skills/
 - `@deepseek-ai/dsh-experimental-browser-use-playwright-mcp`
 - `@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp`
 
-通过 **插件 → 添加插件** 启用对应包，必要时重启 profile。多数包随 DSH 提供，`@deepseek-ai/dsh-cua-bundle` 按需安装。除 MCP client 外，以上插件均为实验性插件。
+通过 **插件 → 添加插件** 启用对应包，必要时重启 profile。多数包随 DSH 提供。除 MCP client 外，以上插件均为实验性插件。
 
 > [!WARNING]
 > **Agent Teams 与 pstack 根预设冲突。** 不要在同一个 profile 中同时启用。pstack 根预设仍会加载，但会丢掉持久的 `poteto-mode` section 并显示冲突提示；Agent Teams 还会禁用 pstack 的 `send_message`、`interrupt_agent` 和 `list_agents` 控制工具。
@@ -264,9 +262,10 @@ vendored 技能的来源与哈希记录在 [`skills/skills-lock.json`](./skills/
 
 按发布版本声明的 DSH 范围选择。同一兼容范围内，每个 x.y 只保留最新版本。pstack 列记录当前移植基线，不逐一追溯旧插件版本。
 
-<!-- compatibility-keys: ["dsh-0.3.0-rc.3+port-v1","dsh-0.3.0-rc.2+port-v1","dsh-0.3.0-rc.1+port-v1","dsh-0.2.2-rc.2+port-v1","dsh-0.2.2-rc.1+port-v1","dsh-0.2.1-rc.5+legacy-v1","dsh-0.2.0-0.3.0+legacy-v1"] -->
+<!-- compatibility-keys: ["dsh-0.4.0-rc.2+port-v1","dsh-0.3.0-rc.3+port-v1","dsh-0.3.0-rc.2+port-v1","dsh-0.3.0-rc.1+port-v1","dsh-0.2.2-rc.2+port-v1","dsh-0.2.2-rc.1+port-v1","dsh-0.2.1-rc.5+legacy-v1","dsh-0.2.0-0.3.0+legacy-v1"] -->
 | DSH 版本 | dsh-pstack 发布版本 | 包含的 pstack 版本 |
 |---|---|---|
+| `>=0.4.0-rc.2` | `0.8.0` | `0.15.51` |
 | `>=0.3.0-rc.3` | `0.7.1` | `0.15.51` |
 | `>=0.3.0-rc.2` | `0.7.0` | `0.15.51` |
 | `>=0.3.0-rc.1` | `0.6.0` | `0.15.51` |

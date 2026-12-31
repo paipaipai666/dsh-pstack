@@ -25,8 +25,9 @@ import type { Context } from "@deepseek-ai/cordis";
 import type { PreStepDecision } from "@deepseek-ai/dsh-agent";
 import { createUserMessage } from "@deepseek-ai/dsh-llm";
 import type { ContextFormed } from "@deepseek-ai/dsh-llm";
+import type {} from "@deepseek-ai/dsh-llm/types";
 
-declare module "@deepseek-ai/dsh-llm" {
+declare module "@deepseek-ai/dsh-llm/types" {
   interface MessageSourceMap {
     "playbook-route": { kind: "playbook-route" } & ContextFormed;
   }

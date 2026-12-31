@@ -69,7 +69,7 @@ jobs:
               echo "An open DSH issue is already current."
               exit 0
             fi
-            gh issue edit "$existing" --title "Upstream DSH: $LATEST" --body-file /tmp/dsh-issue.md --add-label "risk:$RISK"
+            gh issue edit "$existing" --title "Upstream DSH: $LATEST" --body-file /tmp/dsh-issue.md --add-label dsh-upgrade --add-label "risk:$RISK"
             if [ "$AUTOMERGE" = "true" ]; then
               gh issue edit "$existing" --add-label automerge
             else

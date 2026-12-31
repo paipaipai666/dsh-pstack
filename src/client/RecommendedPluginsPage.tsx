@@ -9,10 +9,8 @@ import {
   IconCheck,
   IconCheckCircle,
   IconGitBranch,
-  IconMonitor,
   IconPlug,
   IconRefresh,
-  IconRepeat,
   IconSearch,
   IconTerminal,
   IconUsers,
@@ -64,11 +62,6 @@ const PRESENTATION: Readonly<Record<OptionalPluginId, Omit<RelatedPlugin, "name"
     descriptionKey: "recommendedBrowserDescription",
     icon: IconBrowser,
   },
-  "OPT-04": {
-    titleKey: "recommendedCuaTitle",
-    descriptionKey: "recommendedCuaDescription",
-    icon: IconMonitor,
-  },
   "OPT-05": {
     titleKey: "recommendedTerminalTitle",
     descriptionKey: "recommendedTerminalDescription",
@@ -88,11 +81,6 @@ const PRESENTATION: Readonly<Record<OptionalPluginId, Omit<RelatedPlugin, "name"
     titleKey: "recommendedAgentTeamTitle",
     descriptionKey: "recommendedAgentTeamDescription",
     icon: IconUsers,
-  },
-  "OPT-09": {
-    titleKey: "recommendedRalphTitle",
-    descriptionKey: "recommendedRalphDescription",
-    icon: IconRepeat,
   },
 };
 

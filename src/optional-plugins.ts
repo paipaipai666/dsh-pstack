@@ -8,15 +8,7 @@
  */
 
 /** The optional-plugin ids documented by the pstack harness adapter. */
-export type OptionalPluginId =
-  | "OPT-02"
-  | "OPT-03"
-  | "OPT-04"
-  | "OPT-05"
-  | "OPT-06"
-  | "OPT-07"
-  | "OPT-08"
-  | "OPT-09";
+export type OptionalPluginId = "OPT-02" | "OPT-03" | "OPT-05" | "OPT-06" | "OPT-07" | "OPT-08";
 
 /** The task-scenario groups the page renders. */
 export type OptionalPluginGroup = "sessions" | "verification" | "multi-agent";
@@ -68,12 +60,6 @@ export const OPTIONAL_PLUGINS: readonly OptionalPluginDefinition[] = [
     ],
   },
   {
-    id: "OPT-04",
-    group: "verification",
-    packages: ["@deepseek-ai/dsh-cua-bundle"],
-    bundle: "@deepseek-ai/dsh-cua-bundle",
-  },
-  {
     id: "OPT-05",
     group: "verification",
     packages: ["@deepseek-ai/dsh-experimental-terminal-bundle"],
@@ -97,12 +83,6 @@ export const OPTIONAL_PLUGINS: readonly OptionalPluginDefinition[] = [
     packages: ["@deepseek-ai/dsh-agent-team", "@deepseek-ai/dsh-tool-agent-team"],
     conflict: true,
     switchable: false,
-  },
-  {
-    id: "OPT-09",
-    group: "multi-agent",
-    packages: ["@deepseek-ai/dsh-experimental-ralph-bundle"],
-    bundle: "@deepseek-ai/dsh-experimental-ralph-bundle",
   },
 ];
 

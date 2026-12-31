@@ -11,7 +11,7 @@
 
   <p>
     <a href="https://npmx.dev/package/@paipaipai666/dsh-pstack"><img src="https://img.shields.io/npm/v/@paipaipai666/dsh-pstack?style=flat-square&colorA=080f12&colorB=1fa669" alt="npm version" /></a>
-    <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/dsh-%3E%3D0.3.0--rc.3-1f6feb?style=flat-square" alt="dsh >=0.3.0-rc.3" /></a>
+    <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/dsh-%3E%3D0.4.0--rc.2-1f6feb?style=flat-square" alt="dsh >=0.4.0-rc.2" /></a>
     <a href="https://github.com/cursor/plugins/tree/main/pstack"><img src="https://img.shields.io/badge/pstack-0.15.51-d97706?style=flat-square" alt="pstack 0.15.51" /></a>
     <a href="https://github.com/paipaipai666/dsh-pstack/blob/fork/main/LICENSE"><img src="https://img.shields.io/github/license/paipaipai666/dsh-pstack?style=flat-square&colorA=080f12&colorB=1fa669" alt="license" /></a>
     <a href="https://github.com/paipaipai666/dsh-pstack"><img src="https://img.shields.io/badge/fork-of_l246804%2Fdsh--pstack-8957e5?style=flat-square&colorA=080f12&colorB=8957e5" alt="fork of l246804/dsh-pstack" /></a>
@@ -46,10 +46,10 @@
 > This is the community fork [`paipaipai666/dsh-pstack`](https://github.com/paipaipai666/dsh-pstack), rebased on upstream `0.3.1`. On top of the port it adds a `pstack_script` launcher so the bundled workflows run under the Host's own Node (the Desktop app has no `node` on PATH), a `pstack_doctor` prerequisite check, a `pstack_remote` surface that dispatches a task to a machine you run, a `pstack_chart` renderer for statechart and flowchart diagrams, and a runtime translation layer that rewrites the Cursor names still present in the upstream skill text. See [FORK.md](./FORK.md) for the full delta.
 See the [capability audit (in Chinese)](./port/audit.md) and [runtime mapping](./port/dsh.md) for the full porting review.
 
-The current review covers 68 Cursor-facing capabilities: 39 direct mappings, 2 official plugins, 16 plugin implementations, and 11 deliberate omissions.
+The current review covers 67 Cursor-facing capabilities: 36 direct mappings, 2 official plugins, 21 plugin implementations, and 8 deliberate omissions.
 
 > [!IMPORTANT]
-> Requires DSH `>=0.3.0-rc.3` and Node.js `>=24.22.3`. See the [script registry (in Chinese)](./port/AGENTS.md#脚本登记) for the extra runtime requirements of bundled workflows.
+> Requires DSH `>=0.4.0-rc.2` and Node.js `>=24.22.3`. See the [script registry (in Chinese)](./port/AGENTS.md#脚本登记) for the extra runtime requirements of bundled workflows.
 
 <a id="quick-start"></a>
 
@@ -188,10 +188,8 @@ Install dsh-pstack without these plugins, then enable only the capabilities you 
 | Worktrees and GitHub PRs | `@deepseek-ai/dsh-experimental-forge-bundle` | Local worktrees and GitHub PR workflows. GitHub status requires a logged-in `gh`; otherwise use `gh` and `git worktree add` through `bash`. |
 | Session history | `@deepseek-ai/dsh-experimental-session-search` | Read-only history and event inspection. Matches Sessions by exact `cwd`; whether subagent transcripts are included is unconfirmed. |
 | Browser verification | `@deepseek-ai/dsh-browser-use` plus one provider below | Browser navigation, input, and screenshots. One provider per Session; screenshots require an image-capable model. |
-| Desktop verification | `@deepseek-ai/dsh-cua-bundle` | macOS desktop control in PTC desktop-control sessions. Windows support is incomplete. |
 | Persistent terminals | `@deepseek-ai/dsh-experimental-terminal-bundle` | Persistent shell and REPL sessions for CLI and TUI verification. |
 | MCP integrations | `@deepseek-ai/dsh-mcp-client` | Tools from explicitly configured MCP servers; no server is configured by default. |
-| Autonomous loops | `@deepseek-ai/dsh-experimental-ralph-bundle` | A foreground loop that starts a fresh child each round, rather than a persistent Session loop or event watcher. |
 | Agent Teams (incompatible) | `@deepseek-ai/dsh-agent-team` plus `@deepseek-ai/dsh-tool-agent-team` | Lead and teammate roles and a shared task board. Do not enable it in a profile that offers the pstack root presets; both own delegation and coordination. When the service is present, the pstack root preset loads without its persistent workflow section and shows a conflict notice instead. |
 
 For browser verification, choose one provider:
@@ -200,7 +198,7 @@ For browser verification, choose one provider:
 - `@deepseek-ai/dsh-experimental-browser-use-playwright-mcp`
 - `@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp`
 
-Enable packages through **Plugins → Add plugin**, then restart the profile when required. Most packages ship with DSH; `@deepseek-ai/dsh-cua-bundle` installs on demand. All except the MCP client are experimental.
+Enable packages through **Plugins → Add plugin**, then restart the profile when required. Most packages ship with DSH. All except the MCP client are experimental.
 
 > [!WARNING]
 > **Agent Teams conflicts with the pstack root presets.** Do not enable both in one profile. The pstack root preset still loads, but it drops the persistent `poteto-mode` section and shows a conflict notice; Agent Teams also disables pstack's `send_message`, `interrupt_agent`, and `list_agents` control tools.
@@ -266,9 +264,10 @@ These limitations remain even after all optional plugins that can coexist with p
 
 Choose a release by its declared DSH range. Within each compatibility range, every `x.y` keeps only its latest release. The pstack column records the current port baseline, not a per-release history.
 
-<!-- compatibility-keys: ["dsh-0.3.0-rc.3+port-v1","dsh-0.3.0-rc.2+port-v1","dsh-0.3.0-rc.1+port-v1","dsh-0.2.2-rc.2+port-v1","dsh-0.2.2-rc.1+port-v1","dsh-0.2.1-rc.5+legacy-v1","dsh-0.2.0-0.3.0+legacy-v1"] -->
+<!-- compatibility-keys: ["dsh-0.4.0-rc.2+port-v1","dsh-0.3.0-rc.3+port-v1","dsh-0.3.0-rc.2+port-v1","dsh-0.3.0-rc.1+port-v1","dsh-0.2.2-rc.2+port-v1","dsh-0.2.2-rc.1+port-v1","dsh-0.2.1-rc.5+legacy-v1","dsh-0.2.0-0.3.0+legacy-v1"] -->
 | DSH version | dsh-pstack release | Included pstack version |
 |---|---|---|
+| `>=0.4.0-rc.2` | `0.8.0` | `0.15.51` |
 | `>=0.3.0-rc.3` | `0.7.1` | `0.15.51` |
 | `>=0.3.0-rc.2` | `0.7.0` | `0.15.51` |
 | `>=0.3.0-rc.1` | `0.6.0` | `0.15.51` |

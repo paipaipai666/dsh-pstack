@@ -37,21 +37,21 @@ describe("pstack_doctor", () => {
     const current = collectDoctorReport({
       ...host,
       runCommand: (command: string) =>
-        command === "dsh" ? "0.3.0-rc.3" : command === "git" ? "git version 2.51.0" : undefined,
+        command === "dsh" ? "0.4.0-rc.2" : command === "git" ? "git version 2.51.0" : undefined,
     });
-    expect(current.dsh).toEqual({ version: "0.3.0-rc.3", range: ">=0.3.0-rc.3", ok: true });
-    expect(renderReport(current)).toContain("dsh: 0.3.0-rc.3 (requires >=0.3.0-rc.3)");
+    expect(current.dsh).toEqual({ version: "0.4.0-rc.2", range: ">=0.4.0-rc.2", ok: true });
+    expect(renderReport(current)).toContain("dsh: 0.4.0-rc.2 (requires >=0.4.0-rc.2)");
 
     const stale = collectDoctorReport({
       ...host,
       runCommand: (command: string) => (command === "dsh" ? "0.2.1" : undefined),
     });
     expect(stale.dsh.ok).toBe(false);
-    expect(renderReport(stale)).toContain("is older than the required >=0.3.0-rc.3");
+    expect(renderReport(stale)).toContain("is older than the required >=0.4.0-rc.2");
 
     const absent = collectDoctorReport(host);
-    expect(absent.dsh).toEqual({ range: ">=0.3.0-rc.3", ok: undefined });
-    expect(renderReport(absent)).toContain("dsh: not found on PATH (requires >=0.3.0-rc.3)");
+    expect(absent.dsh).toEqual({ range: ">=0.4.0-rc.2", ok: undefined });
+    expect(renderReport(absent)).toContain("dsh: not found on PATH (requires >=0.4.0-rc.2)");
   });
 
   it("returns the same report from the tool", async () => {
@@ -62,7 +62,7 @@ describe("pstack_doctor", () => {
     expect(result.platform).toBe(process.platform);
     expect(result.commands).toHaveLength(6);
     expect(result.scripts).toHaveLength(4);
-    expect(result.optionalPlugins).toHaveLength(8);
+    expect(result.optionalPlugins).toHaveLength(6);
     expect(result.optionalPlugins.every((plugin) => plugin.status === "unknown")).toBe(true);
   });
 
@@ -98,7 +98,7 @@ describe("pstack_doctor", () => {
     expect(byId["OPT-06"]).toMatchObject({ status: "enabled" });
     expect(byId["OPT-07"]).toMatchObject({ status: "installed" });
     expect(byId["OPT-03"]).toMatchObject({ status: "partial" });
-    expect(byId["OPT-09"]).toMatchObject({ status: "missing" });
+    expect(byId["OPT-05"]).toMatchObject({ status: "missing" });
   });
 
   it("flags Cursor rule files that DSH never loads", () => {

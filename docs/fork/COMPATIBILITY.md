@@ -7,10 +7,37 @@
 | Installed app | `D:\DeepSeek Harness\DeepSeek Harness.exe` |
 | App / Electron | Electron `44.7.0` |
 | DSH CLI | `D:\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd` |
-| DSH version | `0.3.0-rc.3` |
+| DSH version | `0.4.0-rc.2` |
 | Bundled runtime Node | `v24.22.3` |
 | Fork source | `l246804/dsh-pstack` `v0.3.1`, tracking disabled (`follow: false`) |
 | Upstream pstack | `0.15.51` |
+
+## Verified on 2026-12-31
+
+- `@deepseek-ai/dsh` `0.4.0-rc.2` is the newest rc (`next`/`latest`). The catalog, audit
+  baseline, and `engines.dsh` all name `0.4.0-rc.2`; CI derives its install version from the
+  catalog via `scripts/dsh-version.mjs`. This is a breaking bump: the compatibility key moves to
+  `dsh-0.4.0-rc.2+port-v1`, `engines.dsh` moves to `>=0.4.0-rc.2`, and the audit baseline is
+  `dsh-0.4.0-rc.2@pstack-aa9d1dfe...` with a `breaking` transition.
+- Upgrade guides from `v0.3.0-rc.3` through `v0.4.0-alpha.3` were checked: the root presets gain
+  `progress-updates` and a top-level `tool-subagent-control`, the `delegation` group and
+  `workflow-ptc`/`tool-workflow` rows are gone; Client associated service keys use
+  `remote:<namespace>`; `shell.overlay` is now declared by `dsh-client-ui-layout`; and
+  `MessageSourceMap` module augmentation moves to `@deepseek-ai/dsh-llm/types`.
+- CUA is a built-in plugin setting and the Ralph bundle is removed. `OPT-04` and `OPT-09` were
+  removed from the optional-plugin catalogue, recommendation page, locales, README,
+  `port/dsh.md`, and `docs/fork/AUDIT.md`; CAP-041 `/loop` is now a direct mapping using
+  `create_goal`, `schedule_create`, and background tasks.
+- Runtime dependencies follow the 0.4.0 line: `@deepseek-ai/cordis` `~4.3.0`,
+  `@deepseek-ai/cordis-plugin-loader` `~1.3.0`, `@deepseek-ai/schemastery` `~3.21.0`, React 19,
+  and Vite+ `1.12.0`. `docs/fork/dsh-api-surface.json` was rewritten for `0.4.0-rc.2`;
+  `node scripts/dsh-api-surface.mjs --check` passes and removed exports are not imported.
+- `presets/standard.patch.yml` and `presets/cordis.patch.yml` from `@deepseek-ai/dsh-web-app`
+  `0.4.0-rc.2` are vendored under `tests/fixtures/dsh-0.4.0-rc.2`; `node scripts/preset-drift.mjs
+  --fetch` matches both, and `tests/preset-parity.test.ts` compares the root presets against the
+  new fixture.
+- The upstream pstack source is unchanged (`0.15.51`, commit `aa9d1dfe...`); all 67
+  `sourceDigest`s and 217 audit references still hold.
 
 ## Verified on 2026-12-17
 

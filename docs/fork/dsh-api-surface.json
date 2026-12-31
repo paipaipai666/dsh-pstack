@@ -1,7 +1,7 @@
 {
   "packages": {
     "@deepseek-ai/cordis": {
-      "version": "4.2.0",
+      "version": "4.3.0",
       "imported": ["Context", "Service"],
       "exports": [
         "Context",
@@ -26,6 +26,7 @@
         "LoggerService",
         "LoggerType",
         "Message",
+        "Namespace",
         "Parameters",
         "Plugin",
         "RegistryService",
@@ -49,13 +50,14 @@
         "isConstructor",
         "isObject",
         "joinPrototype",
+        "normalizeServiceName",
         "resolveConfig",
         "symbols",
         "withProps"
       ]
     },
     "@deepseek-ai/cordis-plugin-loader": {
-      "version": "1.2.1",
+      "version": "1.3.0",
       "imported": ["EntryGroup"],
       "exports": [
         "Entry",
@@ -97,7 +99,7 @@
       ]
     },
     "@deepseek-ai/dsh-agent": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": ["Agent", "AgentOptions", "AgentRegistry", "PreStepDecision"],
       "exports": [
         "Agent",
@@ -107,16 +109,18 @@
         "AgentHandle",
         "AgentModel",
         "AgentOptions",
+        "AgentPauseId",
         "AgentRegistry",
         "AgentSetup",
         "AgentSetupCommit",
+        "AgentStartOptions",
+        "AgentStartRequest",
         "AgentStatus",
         "AgentSubjectEvent",
         "AssistantStreamFrame",
         "CancelOptions",
         "ConsumedWork",
         "ConsumedWorkFoldState",
-        "CreateAgentFromDataOptions",
         "CreateAgentOptions",
         "Inbox",
         "InboxState",
@@ -127,11 +131,11 @@
         "ModelSelectionProjection",
         "ModelSelectionProjectionState",
         "PreStepDecision",
-        "RequestErrorAction",
+        "RequestFinishAction",
+        "RequestFinishPayload",
         "ResumeAgentOptions",
         "SessionStartSource",
         "TurnBoundaryProjection",
-        "agentCarrier",
         "agentEvents",
         "assembleContextFor",
         "emitAgentEvent",
@@ -143,7 +147,7 @@
       ]
     },
     "@deepseek-ai/dsh-agent-preset-registry": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": ["PresetDefinition"],
       "exports": [
         "AgentPreset",
@@ -160,7 +164,7 @@
       ]
     },
     "@deepseek-ai/dsh-api-remotes/client": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": ["BundleInfo", "ChangeResult", "ClientRemote", "RemoteResult"],
       "exports": [
         "ApiRemoteForwardedEvent",
@@ -274,7 +278,7 @@
       ]
     },
     "@deepseek-ai/dsh-client-locale/client": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": [],
       "exports": [
         "BuiltInLocaleId",
@@ -299,12 +303,28 @@
         "inject"
       ]
     },
+    "@deepseek-ai/dsh-client-ui-layout/client": {
+      "version": "0.4.0-rc.2",
+      "imported": [],
+      "exports": [
+        "ILayout",
+        "LayoutController",
+        "MainPanelId",
+        "PanelInfo",
+        "RightbarOwnerProps",
+        "SidebarOwnerProps",
+        "UsePanelInfo",
+        "apply",
+        "inject"
+      ]
+    },
     "@deepseek-ai/dsh-client-ui-plugin-manager/client": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": [],
       "exports": [
         "ConfigLedger",
         "ConfigPageForm",
+        "ContributedSection",
         "NS",
         "OfficialItem",
         "PANEL_ID",
@@ -312,11 +332,22 @@
         "PluginAddActionsProps",
         "PluginConfigViewProps",
         "PluginDetailProps",
+        "PluginDetailShellAction",
+        "PluginDetailShellFact",
+        "PluginDetailShellProps",
         "PluginManagerFace",
         "PluginManagerLocaleKey",
         "PluginManagerPageProps",
         "PluginPackageRef",
         "PluginRowRef",
+        "PluginSectionAction",
+        "PluginSectionDetailProps",
+        "PluginSectionEntry",
+        "PluginSectionRegistration",
+        "PluginSectionRegistry",
+        "PluginSectionSnapshot",
+        "PluginSectionToggle",
+        "PluginSectionsFace",
         "PluginTabInstall",
         "PluginTabProps",
         "PluginTabUpdate",
@@ -327,7 +358,7 @@
       ]
     },
     "@deepseek-ai/dsh-client-ui-renderer/client": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": [],
       "exports": [
         "ChainRenderOpts",
@@ -348,7 +379,7 @@
       ]
     },
     "@deepseek-ai/dsh-client-ui-settings/client": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": [],
       "exports": [
         "ConfigForm",
@@ -375,7 +406,7 @@
       ]
     },
     "@deepseek-ai/dsh-client-ui-slots": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": ["PropsRuntime"],
       "exports": [
         "ActionsDecl",
@@ -482,7 +513,7 @@
       ]
     },
     "@deepseek-ai/dsh-jobs": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": ["JobId", "JobRegistry", "JobSpec", "JobView"],
       "exports": [
         "JOB_ERROR_CODES",
@@ -516,7 +547,7 @@
       ]
     },
     "@deepseek-ai/dsh-llm": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": [
         "ContentBlock",
         "ContextFormed",
@@ -608,6 +639,7 @@
         "PreparedLlmCall",
         "ProjectedToolUpdates",
         "ProviderRequestId",
+        "ProviderTraceId",
         "QUOTA_EXCEEDED_CODE",
         "RETRY_CODE_CHOICES",
         "RawStreamChunkType",
@@ -689,8 +721,78 @@
         "userAgent"
       ]
     },
+    "@deepseek-ai/dsh-llm/types": {
+      "version": "0.4.0-rc.2",
+      "imported": [],
+      "exports": [
+        "AssistantMessage",
+        "AssistantProviderMetadata",
+        "AssistantStreamRecord",
+        "ContentBlock",
+        "ContentBlockMap",
+        "ContentBlockType",
+        "ContextFormed",
+        "DeveloperMessage",
+        "FileBlock",
+        "FinishReason",
+        "FinishReasonMap",
+        "GenerateOptions",
+        "ImageBlock",
+        "LlmAttemptId",
+        "LlmCallConfig",
+        "LlmCallConfigAdapterDefaults",
+        "LlmConfigurableProvider",
+        "LlmDiscoveredModel",
+        "LlmFailure",
+        "LlmImageRequestBudget",
+        "LlmImageRequestPrice",
+        "LlmImageRequestPricing",
+        "LlmModelBadge",
+        "LlmModelBadgeTone",
+        "LlmModelContext",
+        "LlmModelDiscoveryOperation",
+        "LlmModelDiscoveryRequest",
+        "LlmModelInfo",
+        "LlmModelReasoningInfo",
+        "LlmNativeAuth",
+        "LlmProviderInfo",
+        "LlmReasoningEffortInfo",
+        "LlmRequestPurpose",
+        "LlmRequestPurposeMap",
+        "LlmResolvedModelInfo",
+        "Message",
+        "MessageId",
+        "MessageSource",
+        "MessageSourceMap",
+        "ModelMessageSource",
+        "ModelModality",
+        "ModelModalityMap",
+        "ProviderRequestId",
+        "ProviderTraceId",
+        "ReasoningBlock",
+        "ReasoningEffortId",
+        "ReplayEnvelope",
+        "RequestMessage",
+        "RequestUserInput",
+        "StreamChunk",
+        "SystemMessage",
+        "SystemPromptUpdate",
+        "TextBlock",
+        "TokenUsage",
+        "ToolAdditionBlock",
+        "ToolCallBlock",
+        "ToolCallId",
+        "ToolHistory",
+        "ToolMessageSource",
+        "ToolRemovalBlock",
+        "ToolResultMessage",
+        "ToolSchema",
+        "ToolUpdate",
+        "UserMessage"
+      ]
+    },
     "@deepseek-ai/dsh-sandbox-policy": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": ["setSandboxMode"],
       "exports": [
         "Config",
@@ -701,7 +803,7 @@
       ]
     },
     "@deepseek-ai/dsh-session": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": ["SessionId"],
       "exports": [
         "AgentCancelCause",
@@ -776,7 +878,7 @@
       ]
     },
     "@deepseek-ai/dsh-settings": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": ["SettingsForms"],
       "exports": [
         "RedactedSecret",
@@ -791,7 +893,7 @@
       ]
     },
     "@deepseek-ai/dsh-skill": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": [
         "SkillCandidate",
         "SkillDefinition",
@@ -833,7 +935,7 @@
       ]
     },
     "@deepseek-ai/dsh-subagent": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": [
         "SubagentActivation",
         "SubagentActivationSpec",
@@ -855,7 +957,6 @@
         "ROOT_AGENT_NAME",
         "ResolvedSubagentStartRequest",
         "RunResultSettlement",
-        "STRUCTURED_OUTPUT_TOOL",
         "SUBAGENT_DESCRIPTOR_VERSION",
         "SubagentActivation",
         "SubagentActivationSpec",
@@ -904,7 +1005,6 @@
         "delegationDepthOf",
         "finalAssistantOutput",
         "foldSubagentDescriptor",
-        "parentAgentOptionsForDelegation",
         "resolveChildAgentOptions",
         "resolveChildDepth",
         "settleRunResult",
@@ -913,7 +1013,7 @@
       ]
     },
     "@deepseek-ai/dsh-tools": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": [
         "JsonSchemaNode",
         "PreToolDecision",
@@ -1027,7 +1127,7 @@
       ]
     },
     "@deepseek-ai/dsh-typert-protocol": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": [
         "InvocationDescriptor",
         "InvocationParameterDescriptor",
@@ -1141,7 +1241,7 @@
       ]
     },
     "@deepseek-ai/dsh-typert-registry": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": ["TypertContribution"],
       "exports": [
         "TypertContribution",
@@ -1166,7 +1266,7 @@
       ]
     },
     "@deepseek-ai/dsh-working-directory": {
-      "version": "0.3.0-rc.3",
+      "version": "0.4.0-rc.2",
       "imported": ["WorkingDirectoryService"],
       "exports": [
         "Config",

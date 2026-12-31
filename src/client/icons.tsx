@@ -95,15 +95,6 @@ export const IconGitBranch = icon(
   </>,
 );
 
-export const IconRepeat = icon(
-  <>
-    <path d="M3 6.2A3.2 3.2 0 0 1 6.2 3H13" />
-    <path d="M10.8 1.6L13.2 3l-2.4 1.4" />
-    <path d="M13 9.8A3.2 3.2 0 0 1 9.8 13H3" />
-    <path d="M5.2 14.4L2.8 13l2.4-1.4" />
-  </>,
-);
-
 export const IconInfo = icon(
   <>
     <circle cx="8" cy="8" r="6" />
@@ -138,13 +129,6 @@ export const IconBrowser = icon(
     <path d="M1.8 6h12.4" />
     <circle cx="8" cy="9.6" r="2.1" />
     <path d="M5.9 9.6h4.2M8 7.5v4.2" />
-  </>,
-);
-
-export const IconMonitor = icon(
-  <>
-    <rect x="1.8" y="2.8" width="12.4" height="8.4" rx="1.6" />
-    <path d="M5.2 14h5.6M8 11.2V14" />
   </>,
 );
 

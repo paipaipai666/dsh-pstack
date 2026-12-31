@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { readPatch } from "./patch-name.ts";
 
 const ROOT = process.cwd();
-const BASELINE = join(ROOT, "tests", "fixtures", "dsh-0.3.0-rc.1");
+const BASELINE = join(ROOT, "tests", "fixtures", "dsh-0.4.0-rc.2");
 const PATCH = readPatch(join(ROOT, "cordis.patch.yml"));
 
 interface PluginRow {
@@ -31,12 +31,8 @@ const PSTACK_ROWS: PluginRow[] = [
  * Rows whose own block is expected to differ from the DSH baseline:
  *
  * - `persona` carries the poteto-mode preamble.
- * - `delegation` is a group whose children differ by design: the baseline ships
- *   `tool-subagent`/`tool-subagent-fork`, and pstack replaces both with the
- *   bundle-level `pstack-subagent` rows. Its remaining children are compared
- *   individually below.
  */
-const CONTAINER_DELTAS = new Set(["persona", "delegation"]);
+const CONTAINER_DELTAS = new Set(["persona"]);
 
 /** Rows the baseline ships and pstack intentionally replaces at bundle level. */
 const REPLACED_ROWS = new Set(["tool-subagent", "tool-subagent-fork"]);

@@ -4,14 +4,28 @@
 
 ## 本轮基线
 
-- DSH：`@deepseek-ai/dsh` 0.3.0-rc.3。
+- DSH：`@deepseek-ai/dsh` 0.4.0-rc.2。
 - 能力基线：DSH Web profile 的标准模式。headless 只用于 playground 自动化，不参与能力判定。
-- pstack：`upstream/cursor-plugins` 提交 `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，插件版本 0.15.51。上游没有新增能力；本轮只把 DSH 运行时基线从 0.3.0-rc.2 前移到 0.3.0-rc.3。上一个审核基线为 `dsh-0.3.0-rc.2@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，本轮为普通更新（`normal`），兼容键随基线名前移为 `dsh-0.3.0-rc.3+port-v1`。
-- 审核日期：2026-12-13。
+- pstack：`upstream/cursor-plugins` 提交 `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，插件版本 0.15.51。上游没有新增能力；本轮把 DSH 运行时基线从 0.3.0-rc.3 前移到 0.4.0-rc.2。上一个审核基线为 `dsh-0.3.0-rc.3@pstack-aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`，本轮为破坏性更新（`breaking`），兼容键更换为 `dsh-0.4.0-rc.2+port-v1`。
+- 审核日期：2026-12-31。
 - 工具清单取自运行时 `Tool.listTools`。官方插件状态取自当前 Web profile 的 `dsh.profile.bundles`。
 - `list_subagent_models` 由 `@deepseek-ai/dsh-tool-subagent` 的 `modelDiscovery` 注册。`modelDiscovery` 为 false 时工具根本不注册，不是隐藏或空列表。默认 false，Web 与 Desktop 标准预设设为 true，headless、SDK、ACP 不包含。
 - `subagent` 的 `agent_preset` 由 `allowedAgentPresets` 开启。预设是 Cordis 插件组合，子代理启动时按所选预设挂载，系统提示与工具随组合加载。
 - 扫描器：`vpx port/scan.mjs` 输出 `.audit/scan/capability-scan.tsv`，覆盖 117 个 Markdown 文件与 71 个脚本或配置文件。`vpx port/scan.mjs --check port/audit.md` 校验本文件引用的行号。
+
+## 本轮运行时复核（DSH 0.3.0-rc.3 → 0.4.0-rc.2）
+
+本轮把 DSH 运行时基线前移到 npm `next` 指向的 `0.4.0-rc.2`，跨 `0.3.0-rc.4`、`0.4.0-alpha.1`、`0.4.0-alpha.2`、`0.4.0-alpha.3` 与 `v0.3.0-rc.3` 五站升级说明逐项核对。上游 pstack 源未变，67 项能力的 `sourceDigest` 全部沿用；兼容键更换为 `dsh-0.4.0-rc.2+port-v1`，`engines.dsh` 改为 `>=0.4.0-rc.2`，`transition` 记为 `breaking`。
+
+| 变化 | 观察 | 处置影响 |
+|:--|:--|:--|
+| 根预设与工具面 | `0.3.0-rc.3` guide 移除 workflow/Ralph 工具与引擎；`0.4.0-rc.2` 的 `standard`/`cordis` 预设新增 `progress-updates`，并用顶层 `tool-subagent-control` 取代旧 `delegation` 组 | `cordis.patch.yml` 三个根预设删除 `delegation` 组与 `workflow-ptc`/`tool-workflow` 行；补 `progress-updates` 与顶层 `tool-subagent-control`；新增 `tests/fixtures/dsh-0.4.0-rc.2` 并更新 `tests/preset-parity.test.ts` |
+| Client 关联服务键 | `0.4.0-alpha.1` 把关联服务键改为 `remote:<namespace>` | `src/client/index.ts` 的 `remote.pluginManager`、`remote.pstackRoles` 改为 `remote:pluginManager`、`remote:pstackRoles` |
+| `shell.overlay` 槽位 | `0.4.0-rc.2` 的 `dsh-client-ui-layout` 已声明 `shell.overlay` 槽位，不再需要本地重复声明 | 删除本地 `src/client/shell-overlay.ts`，改为类型导入 `@deepseek-ai/dsh-client-ui-layout/client`；解除 TS2717 |
+| LLM 类型映射 | `0.4.0-alpha.3` 要求 `MessageSourceMap` 声明在 `@deepseek-ai/dsh-llm/types` | `src/playbook-router.ts` 与 `src/skill-index.ts` 的模块增强改到 `/types`，并补类型导入 |
+| 已退役官方插件 | CUA 进入内置插件设置，`0.3.0-rc.3` 移除 Ralph 组合包 | 可选插件目录删除 `OPT-04`/`OPT-09`，推荐页、图标、文案与 README/`port/dsh.md` 同步删除；CAP-041 `/loop` 由「官方插件」改为「直接映射」(`create_goal`/`schedule_create`/后台任务) |
+| 其他升级说明 | subagent results、`parentAgentOptionsForDelegation`、tool registry selector、agent factory/事件、timer `std:timer`、workspace/forge/session-search、JobRegistry detach 等 | 源码与测试不使用这些面；`src/subagent.ts` 保持 `startActivation` 与 `output` 工具定义，typecheck 通过 |
+| 依赖与 API 快照 | 依赖 catalog 对齐 `0.4.0-rc.2`，`cordis` `~4.3.0`、`cordis-plugin-loader` `~1.3.0`、`schemastery` `~3.21.0`、React 19、Vite+ 1.12 | `docs/fork/dsh-api-surface.json` 按 `0.4.0-rc.2` 重写；移除的导出均未被本插件导入 |
 
 ## 本轮运行时复核（DSH 0.3.0-rc.2 → 0.3.0-rc.3）
 
@@ -56,7 +70,7 @@
 
 ## 处置状态
 
-本轮已确认处置 67 项，沿用 0.15.43 基线以来的处置结论。0.15.43 的普通更新删除了 `check-plan`，其能力此前已标为已移除并从活动 lock 删除，历史只留在 Git 提交里；0.15.44 至 0.15.51 没有删除能力。0.15.49 的 Lean 4 证明编译落在 `Skill`（CAP-004）、`statechart`（CAP-063）、`mise`（CAP-055）、`tlc`（CAP-056）与 `Pele`（CAP-065）的既有处置内；0.15.50 只改这 4 项的措辞与行号。0.15.51 新增 `/no-prose` 并重写 eval playbook，只改 CAP-004、CAP-023、CAP-030、CAP-031、CAP-034 的源 digest；DSH 0.3.0-rc.1 的 `schemas`→`getAll` 是插件适配变化，不改变任何能力处置。上述各项按新基线重取证据后处置不变，`直接映射` 36、`官方插件` 3、`插件实现` 21、`舍弃` 8 的分布也不变。
+本轮已确认处置 67 项，沿用 0.15.43 基线以来的处置结论。0.15.43 的普通更新删除了 `check-plan`，其能力此前已标为已移除并从活动 lock 删除，历史只留在 Git 提交里；0.15.44 至 0.15.51 没有删除能力。0.15.49 的 Lean 4 证明编译落在 `Skill`（CAP-004）、`statechart`（CAP-063）、`mise`（CAP-055）、`tlc`（CAP-056）与 `Pele`（CAP-065）的既有处置内；0.15.50 只改这 4 项的措辞与行号。0.15.51 新增 `/no-prose` 并重写 eval playbook，只改 CAP-004、CAP-023、CAP-030、CAP-031、CAP-034 的源 digest；DSH 0.4.0-rc.2 移除 Ralph 后 CAP-041 `/loop` 从「官方插件」调整为「直接映射」，其余处置不变，`直接映射` 36、`官方插件` 2、`插件实现` 21、`舍弃` 8。
 
 - `直接映射`：DSH 标准模式已经提供。
 - `官方插件`：启用 DSH 随附的官方插件即可。
@@ -76,7 +90,7 @@
 | 脚本入口 | 4 |
 | 引用校验 | 217 |
 | 🟢 直接映射 | 36 |
-| 🔵 官方插件 | 3 |
+| 🔵 官方插件 | 2 |
 | 🟠 插件实现 | 21 |
 | 🔴 舍弃 | 8 |
 
@@ -88,7 +102,7 @@
 | [B 子代理字段](#cat-b) | 10 | 🟢 直接映射 5 · 🟠 插件实现 5 |
 | [C 模型与角色](#cat-c) | 7 | 🟢 直接映射 2 · 🟠 插件实现 5 |
 | [D 路径与历史](#cat-d) | 5 | 🟢 直接映射 4 · 🔴 舍弃 1 |
-| [E Cursor 平台](#cat-e) | 14 | 🟢 直接映射 8 · 🔵 官方插件 2 · 🟠 插件实现 3 · 🔴 舍弃 1 |
+| [E Cursor 平台](#cat-e) | 14 | 🟢 直接映射 9 · 🔵 官方插件 1 · 🟠 插件实现 3 · 🔴 舍弃 1 |
 | [F 其他 Cursor 插件](#cat-f) | 6 | 🔵 官方插件 1 · 🟠 插件实现 3 · 🔴 舍弃 2 |
 | [G 运行时与脚本](#cat-g) | 13 | 🟢 直接映射 8 · 🟠 插件实现 2 · 🔴 舍弃 3 |
 
@@ -96,8 +110,8 @@
 
 | 推荐 | 数量 | 编号 |
 |:--|--:|:--|
-| 🟢 直接映射 | 36 | [CAP-002](#cap-002) [CAP-003](#cap-003) [CAP-005](#cap-005) [CAP-006](#cap-006) [CAP-007](#cap-007) [CAP-008](#cap-008) [CAP-009](#cap-009) [CAP-010](#cap-010) [CAP-014](#cap-014) [CAP-018](#cap-018) [CAP-019](#cap-019) [CAP-021](#cap-021) [CAP-022](#cap-022) [CAP-026](#cap-026) [CAP-027](#cap-027) [CAP-030](#cap-030) [CAP-031](#cap-031) [CAP-032](#cap-032) [CAP-034](#cap-034) [CAP-037](#cap-037) [CAP-038](#cap-038) [CAP-040](#cap-040) [CAP-042](#cap-042) [CAP-043](#cap-043) [CAP-044](#cap-044) [CAP-045](#cap-045) [CAP-047](#cap-047) [CAP-055](#cap-055) [CAP-056](#cap-056) [CAP-057](#cap-057) [CAP-058](#cap-058) [CAP-060](#cap-060) [CAP-061](#cap-061) [CAP-063](#cap-063) [CAP-067](#cap-067) |
-| 🔵 官方插件 | 3 | [CAP-041](#cap-041) [CAP-046](#cap-046) [CAP-050](#cap-050) |
+| 🟢 直接映射 | 36 | [CAP-002](#cap-002) [CAP-003](#cap-003) [CAP-005](#cap-005) [CAP-006](#cap-006) [CAP-007](#cap-007) [CAP-008](#cap-008) [CAP-009](#cap-009) [CAP-010](#cap-010) [CAP-014](#cap-014) [CAP-018](#cap-018) [CAP-019](#cap-019) [CAP-021](#cap-021) [CAP-022](#cap-022) [CAP-026](#cap-026) [CAP-027](#cap-027) [CAP-030](#cap-030) [CAP-031](#cap-031) [CAP-032](#cap-032) [CAP-034](#cap-034) [CAP-037](#cap-037) [CAP-038](#cap-038) [CAP-040](#cap-040) [CAP-041](#cap-041) [CAP-042](#cap-042) [CAP-043](#cap-043) [CAP-044](#cap-044) [CAP-045](#cap-045) [CAP-047](#cap-047) [CAP-055](#cap-055) [CAP-056](#cap-056) [CAP-057](#cap-057) [CAP-058](#cap-058) [CAP-060](#cap-060) [CAP-061](#cap-061) [CAP-063](#cap-063) [CAP-067](#cap-067) |
+| 🔵 官方插件 | 2 | [CAP-046](#cap-046) [CAP-050](#cap-050) |
 | 🟠 插件实现 | 21 | [CAP-001](#cap-001) [CAP-004](#cap-004) [CAP-011](#cap-011) [CAP-013](#cap-013) [CAP-015](#cap-015) [CAP-016](#cap-016) [CAP-017](#cap-017) [CAP-020](#cap-020) [CAP-023](#cap-023) [CAP-024](#cap-024) [CAP-025](#cap-025) [CAP-028](#cap-028) [CAP-029](#cap-029) [CAP-035](#cap-035) [CAP-039](#cap-039) [CAP-048](#cap-048) [CAP-049](#cap-049) [CAP-051](#cap-051) [CAP-062](#cap-062) [CAP-065](#cap-065) [CAP-068](#cap-068) |
 | 🔴 舍弃 | 8 | [CAP-012](#cap-012) [CAP-033](#cap-033) [CAP-036](#cap-036) [CAP-052](#cap-052) [CAP-053](#cap-053) [CAP-054](#cap-054) [CAP-064](#cap-064) [CAP-066](#cap-066) |
 
@@ -170,7 +184,7 @@
 | [CAP-038](#cap-038) | Bugbot 评审 | 🟢 直接映射 | Bugbot 专属步骤舍弃，普通评审线程照常处理 | 直接映射 | |
 | [CAP-039](#cap-039) | Cursor 云代理 | 🟠 插件实现 | 不提供机器，只提供远端目标注册表与派发接口 | 插件实现 | |
 | [CAP-040](#cap-040) | 内置 PR 工具 | 🟢 直接映射 | 无 | 直接映射 | |
-| [CAP-041](#cap-041) | 循环命令 | 🔵 官方插件 | 接口不同，语义接近 | 官方插件 | |
+| [CAP-041](#cap-041) | 循环命令 | 🟢 直接映射 | 接口不同，语义接近 | 直接映射 | |
 | [CAP-042](#cap-042) | 插件安装与管理 | 🟢 直接映射 | 命令名不同，能力具备 | 直接映射 | |
 | [CAP-043](#cap-043) | 项目验证技能 | 🟢 直接映射 | 生成路径从 `.cursor/skills` 改为 `.agents/skills` | 直接映射 | |
 | [CAP-044](#cap-044) | 计划模式 | 🟢 直接映射 | 无 | 直接映射 | |
@@ -990,7 +1004,7 @@
 
 <a id="cat-e"></a>
 
-## E Cursor 平台　🟢 直接映射 8 · 🔵 官方插件 2 · 🟠 插件实现 3 · 🔴 舍弃 1
+## E Cursor 平台　🟢 直接映射 9 · 🔵 官方插件 1 · 🟠 插件实现 3 · 🔴 舍弃 1
 
 <a id="cap-035"></a>
 
@@ -1103,19 +1117,19 @@
 
 <a id="cap-041"></a>
 
-### CAP-041 /loop 循环命令　🔵 官方插件
+### CAP-041 /loop 循环命令　🟢 直接映射
 
 | 维度 | 内容 |
 |:--|:--|
 | 📍 使用位置 | `skills/poteto-help/references/prompting.md:41`、`skills/poteto-mode/playbooks/autonomous-run.md:6`、`skills/statechart/scripts/pipeline.ts:19`、`docs/guide/07-overnight.md:26` |
 | 🖱️ Cursor 行为 | Cursor 内置 `/loop` 让同一目标反复运行，直到完成或停止。Babysit 要求 `drive` 与 `background` 在 `/loop` 下运行。上游 `claude-code.md` 没有为 `/loop` 写映射行。 |
-| 🧰 标准模式 | `create_goal` 建立跨轮次目标，自动继续直到完成或阻塞。 |
-| 🧩 官方插件 | Ralph 循环（`@deepseek-ai/dsh-experimental-ralph-bundle`）每轮启动新代理推进同一目标，直到达成、报告阻塞或达到轮次上限。 |
+| 🧰 标准模式 | `create_goal` 建立跨轮次目标，自动继续直到完成或阻塞；`schedule_create` 负责定时心跳；后台 `bash` watcher 观察外部事件。 |
+| 🧩 官方插件 | 无。DSH 0.4.0-rc.2 已移除 Ralph 循环（`@deepseek-ai/dsh-experimental-ralph-bundle`）。 |
 | 🕳️ 剩余缺口 | 接口不同，语义接近。需要确认在插件技能中如何触发。上游对 `/loop` 的缺失处理可以作为参照。 |
-| ⚔️ 冲突 | 有三套循环。DSH 的 `create_goal` 跨轮次继续同一会话，官方 Ralph 每轮新代理，Cursor `/loop` 是外部命令。同时用 goal 与 Ralph 会重复驱动同一目标。约定需要新代理时用 Ralph，需要同一会话续跑时用 goal。 |
+| ⚔️ 冲突 | 两套循环：DSH 的 `create_goal` 跨轮次继续同一会话，Cursor `/loop` 是外部命令。约定用 `create_goal` 驱动同一目标，定时用 `schedule_create`，观察外部事件用后台任务。 |
 | 🚧 最终遗留 | `/loop` 的精确时间语义与动态唤醒无法完全复现，PR 监视器的重新布防行为需要重写。 |
-| 💡 推荐 | 🔵 官方插件。Ralph 循环（`@deepseek-ai/dsh-experimental-ralph-bundle`）每轮启动新代理推进同一目标，直到达成、报告阻塞或达到轮次上限。 |
-| ✅ 处置 | 官方插件 |
+| 💡 推荐 | 🟢 直接映射。用 `create_goal` 配 `schedule_create` 或后台 `bash` watcher 表达循环，不再依赖已移除的 Ralph 组合包。 |
+| ✅ 处置 | 直接映射 |
 
 [返回审核清单](#审核清单)
 

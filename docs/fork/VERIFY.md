@@ -49,6 +49,21 @@ vp run ui:auto-preset -- '<token URL>'
 - 三轮仍失败：任务停下并标记 `needs-human`，附失败命令与输出；不无限重试、不降低门禁。
 - agent 判断目标本身不可执行（例如 gate 判 hold）：写 `.dsh-decision.json` 说明原因，任务停下等回复，不产生半成品分支。
 
+## 本轮记录（2026-12-31，0.8.0）
+
+DSH 基线 `0.3.0-rc.3` → `0.4.0-rc.2`（npm `next`/`latest` 通道，breaking）。环境：Windows 11，工作目录 `.tmp/maintenance-20261231`，Node `24.22.3`，pnpm `12.15.0`；本地验证命令把 `TEMP`/`TMP` 指向仓库 `.tmp`。
+
+| 命令 | 退出码 | 关键输出 |
+|---|---|---|
+| `pnpm install --frozen-lockfile --ignore-scripts` | 0 | `Lockfile is up to date, resolution step is skipped`；`Done in 1m 12.1s using pnpm v12.15.0` |
+| `.\node_modules\.bin\vp.cmd run vps:check` | 0 | typecheck、build、`Test Files 49 passed (49)` / `Tests 408 passed (408)`、runtime `tests 79` / `pass 69` / `skip 10`；`pstack is up to date.`；`LOCK OK 67 项，全部沿用。`；`217 条引用全部成立。`；`SHIPPED OK 技能目录无残留 Cursor 词汇。`；`Compatibility tables current for dsh-0.4.0-rc.2+port-v1 (0.8.0).`；`dsh pins: catalog, audit baseline, and engine floor agree`；`dsh api surface: 23 package(s) still export what we use` |
+| `.\node_modules\.bin\vp.cmd check` | 0 | `pass: All 216 files are correctly formatted`；`Found 0 errors and 8 warnings in 183 files` |
+| `node scripts/preset-drift.mjs --fetch` | 0 | `source: @deepseek-ai/dsh-web-app@0.4.0-rc.2 (registry)`；`standard: matches dsh-0.4.0-rc.2`；`cordis: matches dsh-0.4.0-rc.2` |
+| `node scripts/check-dsh-upstream.mjs --json --no-fail` | 0 | `current: 0.4.0-rc.2`，`up_to_date: true` |
+| `pnpm pack --ignore-scripts --pack-destination ..\artifact-maintenance` | 0 | 生成 `paipaipai666-dsh-pstack-0.8.0.tgz`（3,895,572 字节） |
+
+未在本机验证：`smoke:install` 需要真实 `@deepseek-ai/dsh@0.4.0-rc.2` CLI，本机已安装 Desktop 运行时为 `0.3.0-rc.2`，且本地 pnpm 解析 0.4.0-rc.2 时返回旧版元数据；`test:desktop` 与 `ui:auto-preset` 需要 Electron/Desktop 界面与模型会话，未在本次运行。CI 的 Install smoke 会在 Linux 上用 catalog 的 `0.4.0-rc.2` 重新验证打包产物。
+
 ## 本轮记录（2026-12-17，0.7.1）
 
 DSH 基线 `0.3.0-rc.2` → `0.3.0-rc.3`（npm `next` 通道，patch）。环境：Linux，Node `24.22.3`，pnpm `12.15.0`。下表命令在工作树（改动未提交，`HEAD` 与 `origin/fork/main` 相同）上执行；只对比 `base..HEAD` 的命令单独标注。

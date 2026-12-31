@@ -79,9 +79,11 @@ describe("poteto-mode root preset", () => {
     expect(block).toContain("name: dsh-pstack");
     expect(block).toContain("id: planning");
     expect(block).toContain("id: compaction");
-    expect(block).toContain("id: delegation");
+    expect(block).toContain("id: progress-updates");
     expect(block).toContain("id: tool-todo");
     expect(block).toContain("id: tool-subagent-control");
+    expect(block).not.toContain("id: workflow-ptc");
+    expect(block).not.toContain("id: tool-workflow");
     expect(block).not.toMatch(/^\s+- id: tool-subagent$/m);
     expect(block).not.toMatch(/^\s+- id: tool-subagent-fork$/m);
   });

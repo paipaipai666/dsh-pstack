@@ -3,6 +3,7 @@
 import type { Context } from "@deepseek-ai/cordis";
 import type { ClientRemote, RemoteResult } from "@deepseek-ai/dsh-api-remotes/client";
 import type {} from "@deepseek-ai/dsh-client-locale/client";
+import type {} from "@deepseek-ai/dsh-client-ui-layout/client";
 import type {} from "@deepseek-ai/dsh-client-ui-renderer/client";
 import type {} from "@deepseek-ai/dsh-client-ui-settings/client";
 import type {} from "@deepseek-ai/dsh-client-ui-slots";
@@ -12,11 +13,10 @@ import { pstackRolesRemote, type PstackRolesNamespace } from "../role-remote.ts"
 import { AutoNotice } from "./AutoNotice.tsx";
 import { createPstackConfigAction } from "./PstackConfigDialog.tsx";
 import { NS, catalogs } from "./locales/index.ts";
-import type {} from "./shell-overlay.ts";
 import type { PluginManagerApi } from "./RecommendedPluginsPage.tsx";
 import type { RoleSettingsApi } from "./RoleSettingsPage.tsx";
 
-/** Browser services this plugin needs. `remote.pluginManager` stays optional, so roles load without it. */
+/** Browser services this plugin needs. `remote:pluginManager` stays optional, so roles load without it. */
 export const inject = ["remote", "slots", "locale"];
 
 /**
@@ -70,14 +70,14 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
   // If it arrives later, the next listBundles call sees it; if it never arrives,
   // only the recommendation tab reports the problem.
   let pluginManager: ClientRemote["pluginManager"] | undefined;
-  ctx.inject(["remote.pluginManager"], (scope: Context) => {
+  ctx.inject(["remote:pluginManager"], (scope: Context) => {
     pluginManager = scope.remote.pluginManager;
   });
   const pluginApi = createPluginManagerApi(() => pluginManager);
 
   // `$mount` above installs the namespace, so its dependency is declared only now.
   // Injecting before the await would resolve against a namespace that does not exist yet.
-  ctx.inject(["remote.pstackRoles"], (scope: Context) => {
+  ctx.inject(["remote:pstackRoles"], (scope: Context) => {
     const pstack = (scope.remote as ClientRemote & PstackRolesNamespace).pstackRoles;
     if (pstack === undefined) return;
 

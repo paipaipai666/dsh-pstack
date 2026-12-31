@@ -13,4 +13,14 @@ describe("optional plugin catalogue", () => {
     });
     expect(row?.bundle).toBeUndefined();
   });
+
+  it("omits the retired CUA and Ralph bundles", () => {
+    expect(OPTIONAL_PLUGINS.map((plugin) => plugin.id)).not.toContain("OPT-04");
+    expect(OPTIONAL_PLUGINS.map((plugin) => plugin.id)).not.toContain("OPT-09");
+    const bundles = OPTIONAL_PLUGINS.flatMap((plugin) =>
+      plugin.bundle === undefined ? [] : [plugin.bundle],
+    );
+    expect(bundles).not.toContain("@deepseek-ai/dsh-cua-bundle");
+    expect(bundles).not.toContain("@deepseek-ai/dsh-experimental-ralph-bundle");
+  });
 });

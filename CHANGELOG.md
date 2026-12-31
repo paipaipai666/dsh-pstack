@@ -12,6 +12,24 @@
 - 用 11 个历史 `auto/pstack-*` PR 校准：全部是 patch，但新模型分为 7 green、2 yellow（含一次 11k 行 vendored 子系统）、2 red（都改动了 `scripts/`/`vite.config.ts` 等判定面）。
 - `docs/fork/GATES.md` 增加风险分级表、车道阈值、worker check 边界和历史数据。
 
+## 0.8.0
+
+DSH 基线从 `0.3.0-rc.3` 跨到 `0.4.0-rc.2`（npm `next`/`latest` 指向）。这是破坏性更新：兼容键换到 `dsh-0.4.0-rc.2+port-v1`，`engines.dsh` 改为 `>=0.4.0-rc.2`，`port/audit.lock.json` 的 `transition` 记为 `breaking`。上游 pstack 源未变（`0.15.51`，`aa9d1dfe...`），67 项 `sourceDigest` 与 217 条审核引用全部沿用。
+
+### Changed
+
+- 依赖 catalog、lockfile 与 `docs/fork/dsh-api-surface.json` 对齐 `@deepseek-ai/dsh` `0.4.0-rc.2`：`cordis` `~4.3.0`、`cordis-plugin-loader` `~1.3.0`、`schemastery` `~3.21.0`、React 19、Vite+ `1.12.0`。
+- 逐项核对 `v0.3.0-rc.3` 到 `v0.4.0-alpha.3` 升级说明：三个根预设删除已移除的 `delegation` 组与 `workflow-ptc`/`tool-workflow` 行，补 `progress-updates` 与顶层 `tool-subagent-control`；新增 `tests/fixtures/dsh-0.4.0-rc.2` 并让 `tests/preset-parity.test.ts` 对齐新基线。
+- Client 入口把关联服务键改为 `remote:pluginManager` / `remote:pstackRoles`；`shell.overlay` 槽位改由 `@deepseek-ai/dsh-client-ui-layout/client` 声明，删除本地重复声明；`MessageSourceMap` 模块增强迁到 `@deepseek-ai/dsh-llm/types`。
+- 移除已退役的 CUA/Ralph 可选插件：可选插件目录、推荐页、图标、文案、README、`port/dsh.md` 与 `docs/fork/AUDIT.md` 删除 `OPT-04`/`OPT-09`；CAP-041 `/loop` 从「官方插件」改为「直接映射」(`create_goal`/`schedule_create`/后台任务)。
+- 双语 README 兼容表新增 `dsh-0.4.0-rc.2+port-v1` 行（`0.8.0`），旧行保留；`docs/fork/COMPATIBILITY.md` 记录本轮验证。
+- `tests/doctor.test.ts`、`tests/poteto-mode.test.ts`、`tests/optional-plugins.test.ts` 按新基线与退役插件更新。
+- `.github/workflows/dsh-sync.yml` 刷新已有 DSH issue 时补回 `dsh-upgrade` 标签（与 `upstream-sync.yml` 的 `pstack-update` 行为一致），失败后重试仍能路由。
+
+### Verification
+
+- `vp run vps:check` 通过；具体命令、退出码与输出见 `docs/fork/VERIFY.md` 的本轮记录。
+
 ## 0.7.1
 
 DSH 基线从 `0.3.0-rc.2` 前移到 `0.3.0-rc.3`（npm `next` 指向）。兼容键随基线名移到 `dsh-0.3.0-rc.3+port-v1`，`engines.dsh` 改为 `>=0.3.0-rc.3`。这是 patch 通道的普通更新，没有宿主契约破坏。

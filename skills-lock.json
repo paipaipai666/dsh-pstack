@@ -5,8 +5,8 @@
       "source": "agent-browser",
       "sourceType": "node_modules",
       "skillPath": "skills/agent-browser/SKILL.md",
-      "version": "0.41.0",
-      "computedHash": "dd491d53824ad9286ec950aee667098446332429a6d41fe28b4ba11f1959264c"
+      "version": "0.45.1",
+      "computedHash": "13d4c36e4147478e4749ece397f7a37c7ed04cd2697d81f37ba3c241431e085f"
     },
     "decision-audit": {
       "source": "./skills/authored",

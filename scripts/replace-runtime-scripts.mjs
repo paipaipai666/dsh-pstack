@@ -78,6 +78,7 @@ function copyRunnable(from, to) {
     const source = join(from, entry.name);
     const target = join(to, entry.name);
     if (entry.isDirectory()) {
+      if (entry.name === "fixtures") continue;
       copyRunnable(source, target);
     } else if (!TEST_ARTEFACT.test(entry.name)) {
       copyFileSync(source, target);
